@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasan Hardware — Inventory System</title>
+<style>
+  :root {
+    --primary: #1e56a0;
+    --primary-dark: #163f75;
+    --accent: #f28c28;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #2b2f36;
+    --muted: #6b7280;
+    --green: #16a34a;
+    --red: #dc2626;
+    --shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Top bar */
+  header {
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 20px; color: #fff;
+  }
+  .brand h1 { font-size: 20px; font-weight: 600; }
+  .brand span { font-size: 12px; opacity: .8; display: block; }
+  nav a {
+    color: #dce6f5; text-decoration: none; margin-left: 22px; font-size: 15px;
+    padding: 6px 10px; border-radius: 6px; transition: .2s;
+  }
+  nav a:hover, nav a.active { background: rgba(255,255,255,.15); color: #fff; }
+  /* Logged-in account */
+  .user { position: relative; }
+  .user-chip { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 10px; transition: .2s; }
+  .user-chip:hover, .user-chip.open { background: rgba(255,255,255,.15); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 14px;
+  }
+
+  /* Layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .page-head h2 { font-size: 24px; }
+  .page-head p { color: var(--muted); font-size: 14px; }
+  .btn {
+    border: none; cursor: pointer; border-radius: 8px;
+    padding: 10px 18px; font-size: 14px; font-weight: 600;
+    transition: .2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { filter: brightness(.92); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px; }
+  .stat {
+    background: var(--card); border-radius: 12px; padding: 20px;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px;
+    border-left: 5px solid var(--primary);
+  }
+  .stat.orange { border-left-color: var(--accent); }
+  .stat.red { border-left-color: var(--red); }
+  .stat.green { border-left-color: var(--green); }
+  .stat .icon { font-size: 28px; }
+  .stat .num { font-size: 26px; font-weight: 700; }
+  .stat .label { font-size: 13px; color: var(--muted); }
+
+  /* Grid sections */
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border-radius: 12px; padding: 22px; box-shadow: var(--shadow);
+  }
+  .card h3 { font-size: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .card h3 a { font-size: 13px; color: var(--primary); text-decoration: none; }
+
+  /* Low stock table */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 2px solid #eee; }
+  td { padding: 10px; border-bottom: 1px solid #f0f0f0; }
+  tr:hover td { background: #f8fafc; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.low { background: #fee2e2; color: var(--red); }
+  .badge.ok { background: #dcfce7; color: var(--green); }
+
+  /* Quick actions */
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quick button {
+    padding: 18px 10px; border: 1px solid #e5e7eb; border-radius: 10px;
+    background: #fafbfc; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text);
+    transition: .2s;
+  }
+  .quick button:hover { border-color: var(--primary); color: var(--primary); background: #eef4fc; }
+
+  /* Recent activity */
+  ul.activity { list-style: none; }
+  ul.activity li { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; display: flex; gap: 10px; }
+  ul.activity li:last-child { border-bottom: none; }
+  ul.activity .time { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; }
+
+  /* Account dropdown */
+  .user-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    background: #fff;
+    color: #2b2f36;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    min-width: 190px;
+    overflow: hidden;
+    z-index: 100;
+  }
+  .user-menu.show { display: block; }
+  .user-menu-head { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #eef0f3; }
+  .user-menu-item {
+    display: block; width: 100%; text-align: left;
+    background: none; border: none; cursor: pointer;
+    padding: 11px 16px; font-size: 14px; color: #dc2626; font-weight: 600;
+  }
+  .user-menu-item:hover { background: #fef2f2; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">PH</div>
+    <div>
+      <h1>Pasan Hardware</h1>
+      <span>Inventory Management System</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#" class="active">Home</a>
+    <a href="products.html">Product List</a>
+    <a href="customers.html">Customers</a>
+    <a href="inventory.html">Inventory</a>
+    <a href="sales.html">Sales</a>
+    <a href="stock_in.html">Purchases</a>
+    <a href="activity.html">Activity Log</a>
+  </nav>
+  <div class="user" id="account">
+    <div class="user-chip" id="accountChip">
+      <div class="avatar" id="avatar">?</div>
+      <div style="font-size:13px">
+        <span id="accName">…</span><br><span style="opacity:.7" id="accRole"></span>
+      </div>
+      <span style="font-size:10px;opacity:.8">▼</span>
+    </div>
+    <div class="user-menu" id="userMenu">
+      <div class="user-menu-head">
+        <b id="menuName"></b><br><span style="opacity:.75;font-size:11px" id="menuRole"></span>
+      </div>
+      <button class="user-menu-item" onclick="logout()">🚪 Log Out</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <div>
+      <h2>Dashboard</h2>
+      <p id="today"></p>
+    </div>
+    <div>
+      <button class="btn btn-accent" onclick="alert('New Sale form coming next')">+ New Sale</button>
+      <button class="btn btn-primary" onclick="alert('Add Item form coming next')">+ Add Item</button>
+    </div>
+  </div>
+
+  <!-- Summary stats -->
+  <section class="stats">
+    <div class="stat">
+      <div class="icon">📦</div>
+      <div>
+        <div class="num">1,248</div>
+        <div class="label">Items in Stock</div>
+      </div>
+    </div>
+    <div class="stat orange">
+      <div class="icon">🧾</div>
+      <div>
+        <div class="num">56</div>
+        <div class="label">Sales Today</div>
+      </div>
+    </div>
+    <div class="stat red">
+      <div class="icon">⚠️</div>
+      <div>
+        <div class="num">14</div>
+        <div class="label">Low Stock Alerts</div>
+      </div>
+    </div>
+    <div class="stat green">
+      <div class="icon">💰</div>
+      <div>
+        <div class="num">₱ 84,500</div>
+        <div class="label">Revenue Today</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- Low stock table -->
+    <section class="card">
+      <h3>Low Stock Items <a href="#">View all →</a></h3>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Code</th><th>Qty</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Cement Bag (50kg)</td><td>CEM-001</td><td>5</td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>PVC Pipe 2"</td><td>PVC-014</td><td>8</td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>Hammer 500g</td><td>TL-032</td><td>3</td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>Paint White 1L</td><td>PNT-009</td><td>12</td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>Nails (1kg pack)</td><td>HRD-101</td><td>45</td><td><span class="badge ok">OK</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div>
+      <!-- Quick actions -->
+      <section class="card" style="margin-bottom:20px">
+        <h3>Quick Actions</h3>
+        <div class="quick">
+          <button onclick="alert('Add Item form coming next')">➕ Add Item</button>
+          <button onclick="alert('New Sale form coming next')">🛒 New Sale</button>
+          <button onclick="location.href='stock_in.html'">📥 Stock In</button>
+          <button onclick="alert('Report generation coming next')">📊 Reports</button>
+        </div>
+      </section>
+
+      <!-- Recent activity -->
+      <section class="card">
+        <h3>Recent Activity <a href="activity.html">View all →</a></h3>
+        <ul class="activity" id="activityList">
+          <li>No activity yet.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+
+<script>
+  // ===== Account / logout (shared on every page) =====
+  const USER_KEY = "pasan_user";
+  function currentUser() {
+    try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+  }
+  (function initAccount() {
+    const user = currentUser();
+    if (!user) { location.href = "login.html"; return; }
+    const initials = user.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    document.getElementById("avatar").textContent = initials;
+    document.getElementById("accName").textContent = user.name;
+    document.getElementById("accRole").textContent = user.role;
+    document.getElementById("menuName").textContent = user.name;
+    document.getElementById("menuRole").textContent = user.role + " · @" + user.username;
+
+    const chip = document.getElementById("accountChip");
+    const menu = document.getElementById("userMenu");
+    chip.addEventListener("click", e => {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+      chip.classList.toggle("open", menu.classList.contains("show"));
+    });
+    document.addEventListener("click", () => menu.classList.remove("show"));
+  })();
+  function logout() {
+    if (confirm("Log out of Pasan Hardware?")) {
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) {}
+      const u = currentUser();
+      logs.unshift({ time: new Date().toISOString(), icon: "🚪", text: "Logged out", by: u ? u.name : "Unknown" });
+      localStorage.setItem("pasan_log", JSON.stringify(logs.slice(0, 300)));
+      localStorage.removeItem(USER_KEY);
+      location.href = "login.html";
+    }
+  }
+</script>
+
+<script>
+  // ===== Recent activity panel =====
+  (function renderActivity() {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) {}
+    const ul = document.getElementById("activityList");
+    if (!logs.length) return; // keeps "No activity yet."
+    function ago(iso) {
+      const s = Math.floor((Date.now() - new Date(iso)) / 1000);
+      if (s < 60) return "just now";
+      if (s < 3600) return Math.floor(s / 60) + " min ago";
+      if (s < 86400) return Math.floor(s / 3600) + " hr ago";
+      return Math.floor(s / 86400) + " day(s) ago";
+    }
+    ul.innerHTML = logs.slice(0, 6).map(l =>
+      `<li>${l.icon} ${l.text} <span class="time">${ago(l.time)}</span></li>`).join("");
+  })();
+</script>
+
+<script>
+  // Show today's date
+  const d = new Date();
+  document.getElementById("today").textContent =
+    d.toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+</script>
+
+</body>
+</html>

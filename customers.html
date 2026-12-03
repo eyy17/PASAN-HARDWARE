@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers — Pasan Hardware</title>
+  <style>
+    :root {
+      --primary: #1e56a0;
+      --primary-dark: #163f75;
+      --accent: #f28c28;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2b2f36;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .brand span {
+      font-size: 12px;
+      opacity: .8;
+      display: block;
+    }
+
+    nav a {
+      color: #dce6f5;
+      text-decoration: none;
+      margin-left: 22px;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .page-head h2 {
+      font-size: 24px;
+    }
+
+    .page-head p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input.search {
+      padding: 10px 14px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 260px;
+    }
+
+    input.search:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input,
+    select {
+      padding: 10px 12px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      transition: .2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 86, 160, .12);
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-ghost {
+      background: #eef1f5;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e6ec;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(.92);
+    }
+
+    /* Customer cards */
+    .cust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .cust-card {
+      background: #fff;
+      border: 2px solid #eef1f5;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    .cust-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(30, 86, 160, .12);
+      transform: translateY(-3px);
+    }
+
+    .cust-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(242, 140, 40, .18);
+    }
+
+    .cust-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cust-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .cust-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .cust-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .cust-badges {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eef4fc;
+      color: var(--primary);
+    }
+
+    .badge.credit {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    .badge.paid {
+      background: #dcfce7;
+      color: var(--green);
+    }
+
+    /* Selected customer detail */
+    .detail {
+      display: none;
+    }
+
+    .detail.show {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 2px solid #eee;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .pay-paid {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .pay-credit {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .rowbtn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .rowbtn.del:hover {
+      color: var(--red);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 0;
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--green);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Account */
+    .user {
+      position: relative;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 10px;
+      transition: .2s;
+    }
+
+    .user-chip:hover,
+    .user-chip.open {
+      background: rgba(255, 255, 255, .15);
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .user-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      background: #fff;
+      color: #2b2f36;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+      min-width: 190px;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .user-menu.show {
+      display: block;
+    }
+
+    .user-menu-head {
+      padding: 12px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #eef0f3;
+    }
+
+    .user-menu-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 11px 16px;
+      font-size: 14px;
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .user-menu-item:hover {
+      background: #fef2f2;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">PH</div>
+      <div>
+        <h1>Pasan Hardware</h1>
+        <span>Inventory Management System</span>
+      </div>
+    </div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="products.html">Product List</a>
+      <a href="customers.html" class="active">Customers</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="sales.html">Sales</a>
+      <a href="stock_in.html">Purchases</a>
+      <a href="activity.html">Activity Log</a>
+    </nav>
+    <div class="user" id="account">
+      <div class="user-chip" id="accountChip">
+        <div class="avatar" id="avatar">?</div>
+        <div style="font-size:13px">
+          <span id="accName">…</span><br><span style="opacity:.7" id="accRole"></span>
+        </div>
+        <span style="font-size:10px;opacity:.8">▼</span>
+      </div>
+      <div class="user-menu" id="userMenu">
+        <div class="user-menu-head">
+          <b id="menuName"></b><br><span style="opacity:.75;font-size:11px" id="menuRole"></span>
+        </div>
+        <button class="user-menu-item" onclick="logout()">🚪 Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h2>👥 Customers</h2>
+        <p>Add customers, click one to view their orders, or start a new sale for them.</p>
+      </div>
+      <input type="text" class="search" id="search" placeholder="🔍 Search customer name or phone...">
+    </div>
+
+    <!-- Add customer -->
+    <section class="card">
+      <h3>➕ Add Customer</h3>
+      <form id="custForm">
+        <div class="field">
+          <label for="cName">Name *</label>
+          <input type="text" id="cName" placeholder="e.g. Juan Dela Cruz" required>
+        </div>
+        <div class="field">
+          <label for="cPhone">Phone</label>
+          <input type="text" id="cPhone" placeholder="e.g. 0917 123 4567">
+        </div>
+        <div class="field full">
+          <label for="cAddr">Address</label>
+          <input type="text" id="cAddr" placeholder="e.g. Brgy. San Isidro, Pampanga">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+          <button type="reset" class="btn btn-ghost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Customer list -->
+    <section class="card">
+      <h3>📋 Customer List <span style="font-size:12px;color:var(--muted);font-weight:400">— click a customer to see their orders</span></h3>
+      <div class="cust-grid" id="custGrid"></div>
+    </section>
+
+    <!-- Selected customer orders -->
+    <section class="card detail" id="detailCard">
+      <h3 id="detailTitle"></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="custOrdersBody"></tbody>
+      </table>
+      <p style="margin-top:14px" id="custSummary"></p>
+      <button class="btn btn-accent" id="newSaleBtn" style="margin-top:12px">🛒 New Sale for this Customer</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">✅ Saved</div>
+
+  <footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+
+  <script>
+    // ===== Account / logout (shared on every page) =====
+    const USER_KEY = "pasan_user";
+    const $ = id => document.getElementById(id);
+
+    function currentUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+    }
+    (function initAccount() {
+      const user = currentUser();
+      if (!user) { location.href = "login.html"; return; }
+      const initials = user.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      $("avatar").textContent = initials;
+      $("accName").textContent = user.name;
+      $("accRole").textContent = user.role;
+      $("menuName").textContent = user.name;
+      $("menuRole").textContent = user.role + " · @" + user.username;
+
+      const chip = $("accountChip");
+      const menu = $("userMenu");
+      chip.addEventListener("click", e => {
+        e.stopPropagation();
+        menu.classList.toggle("show");
+        chip.classList.toggle("open", menu.classList.contains("show"));
+      });
+      document.addEventListener("click", () => menu.classList.remove("show"));
+    })();
+
+    function logout() {
+      if (confirm("Log out of Pasan Hardware?")) {
+        let logs = [];
+        try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) {}
+        const u = currentUser();
+        logs.unshift({ time: new Date().toISOString(), icon: "🚪", text: "Logged out", by: u ? u.name : "Unknown" });
+        localStorage.setItem("pasan_log", JSON.stringify(logs.slice(0, 300)));
+        localStorage.removeItem(USER_KEY);
+        location.href = "login.html";
+      }
+    }
+
+    // ===== Data =====
+    const CUST_KEY = "pasan_customers";
+    const SALES_KEY = "pasan_sales";
+    const LOG_KEY = "pasan_log";
+
+    function getCustomers() {
+      try { return JSON.parse(localStorage.getItem(CUST_KEY)) || []; } catch (e) { return []; }
+    }
+    function saveCustomers(list) {
+      localStorage.setItem(CUST_KEY, JSON.stringify(list));
+    }
+    function getSales() {
+      try { return JSON.parse(localStorage.getItem(SALES_KEY)) || []; } catch (e) { return []; }
+    }
+    function logAction(icon, text) {
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) {}
+      const user = currentUser();
+      logs.unshift({ time: new Date().toISOString(), icon, text, by: user ? user.name : "System" });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 300)));
+    }
+
+    const peso = n => "₱ " + Number(n || 0).toFixed(2);
+    let selectedId = null;
+
+    function initialsOf(name) {
+      return name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    // ===== Customer list =====
+    function renderCustomers() {
+      const q = $("search").value.trim().toLowerCase();
+      const customers = getCustomers().filter(c =>
+        !q || c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q));
+      const sales = getSales();
+
+      const grid = $("custGrid");
+      grid.innerHTML = customers.length ? "" :
+        '<div class="empty">No customers yet. Add your first customer above.</div>';
+
+      customers.forEach(c => {
+        const mySales = sales.filter(s => s.customerId === c.id);
+        const total = mySales.reduce((s, r) => s + r.qty * r.price, 0);
+        const unpaid = mySales.filter(s => s.pay === "credit").length;
+        grid.insertAdjacentHTML("beforeend",
+          `<div class="cust-card ${selectedId === c.id ? "selected" : ""}" data-id="${c.id}">
+            <div class="cust-top">
+              <div class="cust-avatar">${initialsOf(c.name)}</div>
+              <div>
+                <div class="cust-name">${c.name}</div>
+                <div style="font-size:12px;color:var(--muted)">${mySales.length} order(s) · ${peso(total)}</div>
+              </div>
+            </div>
+            <div class="cust-meta">
+              📞 ${c.phone || "No phone"}<br>📍 ${c.addr || "No address"}
+            </div>
+            <div class="cust-badges">
+              ${unpaid ? `<span class="badge credit">${unpaid} unpaid credit</span>` : `<span class="badge paid">All paid</span>`}
+            </div>
+          </div>`);
+      });
+
+      grid.querySelectorAll(".cust-card").forEach(el =>
+        el.addEventListener("click", () => selectCustomer(el.dataset.id)));
+    }
+
+    // ===== Selected customer detail =====
+    function selectCustomer(id) {
+      selectedId = id;
+      const c = getCustomers().find(x => String(x.id) === String(id));
+      if (!c) return;
+      $("detailCard").classList.add("show");
+      $("detailTitle").textContent = `🧾 Orders of ${c.name}`;
+
+      const mySales = getSales().filter(s => s.customerId === c.id)
+        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+      const body = $("custOrdersBody");
+      body.innerHTML = mySales.length ? "" :
+        '<tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px">No orders yet for this customer.</td></tr>';
+
+      mySales.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          `<td>${s.date}</td>
+           <td>${s.time}</td>
+           <td>${s.item}</td>
+           <td>${s.qty}</td>
+           <td><b>${peso(s.qty * s.price)}</b></td>
+           <td class="pay-${s.pay}">${s.pay === "paid" ? "✅ Paid" : "🔴 Credit (Unpaid)"}</td>
+           <td><button class="rowbtn del" data-sid="${s.id}" title="Mark as Paid">✔️ Mark Paid</button></td>`;
+        body.appendChild(tr);
+      });
+
+      const total = mySales.reduce((s, r) => s + r.qty * r.price, 0);
+      const credit = mySales.filter(s => s.pay === "credit")
+        .reduce((s, r) => s + r.qty * r.price, 0);
+      $("custSummary").innerHTML =
+        `<b>Total purchases:</b> ${peso(total)} &nbsp;·&nbsp; <b style="color:var(--red)">Outstanding credit:</b> ${peso(credit)}`;
+
+      $("newSaleBtn").onclick = () =>
+        location.href = `sales.html?customer=${encodeURIComponent(c.name)}&id=${c.id}`;
+
+      // Mark as paid
+      body.querySelectorAll(".del").forEach(btn =>
+        btn.addEventListener("click", () => markPaid(btn.dataset.sid)));
+
+      renderCustomers();
+    }
+
+    function markPaid(sid) {
+      const sales = getSales();
+      const s = sales.find(x => String(x.id) === String(sid));
+      if (s && confirm(`Mark "${s.qty}× ${s.item}" (${peso(s.qty * s.price)}) as PAID?`)) {
+        s.pay = "paid";
+        s.paidAt = new Date().toISOString();
+        localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+        logAction("✅", `Payment received from ${s.customerName || "customer"}: ${peso(s.qty * s.price)}`);
+        selectCustomer(selectedId);
+        toast("✅ Marked as paid");
+      }
+    }
+
+    // ===== Add customer =====
+    $("custForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = $("cName").value.trim();
+      if (!name) return;
+      const customers = getCustomers();
+      if (customers.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        alert("A customer with this name already exists!");
+        return;
+      }
+      const rec = {
+        id: Date.now(),
+        name,
+        phone: $("cPhone").value.trim(),
+        addr: $("cAddr").value.trim()
+      };
+      customers.push(rec);
+      saveCustomers(customers);
+      logAction("👤", `Added new customer: ${rec.name}`);
+      e.target.reset();
+      renderCustomers();
+      toast("✅ Customer added");
+    });
+
+    $("search").addEventListener("input", renderCustomers);
+
+    let toastTimer;
+    function toast(msg) {
+      $("toast").textContent = msg;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+    }
+
+    renderCustomers();
+  </script>
+
+</body>
+
+</html>

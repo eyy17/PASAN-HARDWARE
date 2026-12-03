@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Pasan Hardware</title>
+  <style>
+    :root {
+      --primary: #1e56a0;
+      --primary-dark: #163f75;
+      --accent: #f28c28;
+      --bg: #f4f6f9;
+      --text: #2b2f36;
+      --muted: #6b7280;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e56a0 0%, #163f75 60%, #0f2c52 100%);
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+      width: 100%;
+      max-width: 380px;
+      overflow: hidden;
+    }
+
+    .login-head {
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .login-head .logo {
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 24px;
+      margin: 0 auto 10px;
+    }
+
+    .login-head h1 {
+      font-size: 20px;
+    }
+
+    .login-head p {
+      font-size: 12px;
+      opacity: .85;
+    }
+
+    .login-body {
+      padding: 26px 28px 30px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 14px 0 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 86, 160, .12);
+    }
+
+    .err {
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .err.show {
+      display: block;
+    }
+
+    button.login-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    button.login-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .tip {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-card">
+    <div class="login-head">
+      <div class="logo">PH</div>
+      <h1>Pasan Hardware</h1>
+      <p>Inventory Management System</p>
+    </div>
+    <div class="login-body">
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="e.g. admin" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required>
+        <div class="err" id="err">❌ Wrong username or password.</div>
+        <button type="submit" class="login-btn">Log In</button>
+      </form>
+      <p class="tip">Default account — user: <b>admin</b> &nbsp;|&nbsp; password: <b>admin123</b></p>
+    </div>
+  </div>
+
+  <script>
+    const ACC_KEY = "pasan_accounts";
+    const USER_KEY = "pasan_user";
+
+    function load(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
+    }
+
+    // Seed the default admin account on first run
+    if (!localStorage.getItem(ACC_KEY)) {
+      localStorage.setItem(ACC_KEY, JSON.stringify([
+        { username: "admin", password: "admin123", name: "Pasan N.", role: "Admin" }
+      ]));
+    }
+
+    // Already logged in? go straight to the dashboard
+    if (load(USER_KEY, null) && location.pathname.endsWith("login.html")) {
+      location.href = "home.html";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const u = document.getElementById("username").value.trim().toLowerCase();
+      const p = document.getElementById("password").value;
+      const acc = load(ACC_KEY, []).find(a => a.username.toLowerCase() === u && a.password === p);
+      const err = document.getElementById("err");
+      if (!acc) { err.classList.add("show"); return; }
+      err.classList.remove("show");
+      localStorage.setItem(USER_KEY, JSON.stringify({ name: acc.name, role: acc.role, username: acc.username }));
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) {}
+      logs.unshift({ time: new Date().toISOString(), icon: "🔑", text: `Logged in`, by: acc.name });
+      localStorage.setItem("pasan_log", JSON.stringify(logs.slice(0, 300)));
+      location.href = "home.html";
+    });
+  </script>
+
+</body>
+
+</html>

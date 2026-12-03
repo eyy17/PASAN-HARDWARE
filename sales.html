@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales — Pasan Hardware</title>
+  <style>
+    :root {
+      --primary: #1e56a0;
+      --primary-dark: #163f75;
+      --accent: #f28c28;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2b2f36;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .brand span {
+      font-size: 12px;
+      opacity: .8;
+      display: block;
+    }
+
+    nav a {
+      color: #dce6f5;
+      text-decoration: none;
+      margin-left: 22px;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .page-head h2 {
+      font-size: 24px;
+    }
+
+    .page-head p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-ghost {
+      background: #eef1f5;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e6ec;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-left: 5px solid var(--primary);
+    }
+
+    .stat.orange {
+      border-left-color: var(--accent);
+    }
+
+    .stat.green {
+      border-left-color: var(--green);
+    }
+
+    .stat .icon {
+      font-size: 28px;
+    }
+
+    .stat .num {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .stat .label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .filters label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .filters select,
+    .filters input {
+      padding: 9px 12px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .filters input:focus,
+    .filters select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 340px;
+    }
+
+    /* New sale form */
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input,
+    select {
+      padding: 10px 12px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      transition: .2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 86, 160, .12);
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* Sales table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 2px solid #eee;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .del {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--green);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Account */
+    .user {
+      position: relative;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 10px;
+      transition: .2s;
+    }
+
+    .user-chip:hover,
+    .user-chip.open {
+      background: rgba(255, 255, 255, .15);
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .user-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      background: #fff;
+      color: #2b2f36;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+      min-width: 190px;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .user-menu.show {
+      display: block;
+    }
+
+    .user-menu-head {
+      padding: 12px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #eef0f3;
+    }
+
+    .user-menu-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 11px 16px;
+      font-size: 14px;
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .user-menu-item:hover {
+      background: #fef2f2;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">PH</div>
+      <div>
+        <h1>Pasan Hardware</h1>
+        <span>Inventory Management System</span>
+      </div>
+    </div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="products.html">Product List</a>
+      <a href="customers.html">Customers</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="sales.html" class="active">Sales</a>
+      <a href="stock_in.html">Purchases</a>
+      <a href="activity.html">Activity Log</a>
+    </nav>
+    <div class="user" id="account">
+      <div class="user-chip" id="accountChip">
+        <div class="avatar" id="avatar">?</div>
+        <div style="font-size:13px">
+          <span id="accName">…</span><br><span style="opacity:.7" id="accRole"></span>
+        </div>
+        <span style="font-size:10px;opacity:.8">▼</span>
+      </div>
+      <div class="user-menu" id="userMenu">
+        <div class="user-menu-head">
+          <b id="menuName"></b><br><span style="opacity:.75;font-size:11px" id="menuRole"></span>
+        </div>
+        <button class="user-menu-item" onclick="logout()">🚪 Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h2>🛒 Sales</h2>
+        <p>Revenue, peak times and sales records. To sell items, order them from the Product List.</p>
+      </div>
+      <div>
+        <button class="btn btn-primary" onclick="location.href='products.html'">🛍️ New Order</button>
+        <button class="btn btn-ghost" onclick="exportCSV()">⬇️ Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Revenue stats -->
+    <section class="stats">
+      <div class="stat green">
+        <div class="icon">💰</div>
+        <div>
+          <div class="num" id="statRevenue">₱ 0.00</div>
+          <div class="label">Total Revenue</div>
+        </div>
+      </div>
+      <div class="stat orange">
+        <div class="icon">🧾</div>
+        <div>
+          <div class="num" id="statSales">0</div>
+          <div class="label">Total Transactions</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="icon">📈</div>
+        <div>
+          <div class="num" id="statAvg">₱ 0.00</div>
+          <div class="label">Average Sale</div>
+        </div>
+      </div>
+      <div class="stat orange">
+        <div class="icon">🔥</div>
+        <div>
+          <div class="num" id="statPeak" style="font-size:20px">—</div>
+          <div class="label">Peak Time</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Graph with filters -->
+    <section class="card">
+      <h3>📊 Sales Trend &amp; Peak Analysis</h3>
+      <div class="filters">
+        <label>View by:</label>
+        <select id="groupBy">
+          <option value="weekday">Day of Week</option>
+          <option value="month">Month of Year</option>
+          <option value="hour">Time of Day</option>
+          <option value="date">Per Day</option>
+        </select>
+        <label>Metric:</label>
+        <select id="metric">
+          <option value="revenue">Revenue (₱)</option>
+          <option value="count">No. of Sales</option>
+        </select>
+        <label>From:</label>
+        <input type="date" id="fromDate">
+        <label>To:</label>
+        <input type="date" id="toDate">
+        <button class="btn btn-primary" onclick="renderChart()">Apply</button>
+        <button class="btn btn-ghost" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="chart-box">
+        <canvas id="salesChart"></canvas>
+      </div>
+      <p id="peakNote" style="color:var(--muted);font-size:13px;margin-top:10px"></p>
+    </section>
+
+    <!-- Sales list -->
+    <section class="card">
+      <h3>📋 Sales Records</h3>
+      <div class="filters">
+        <label>Show:</label>
+        <select id="payFilter" onchange="renderTable()">
+          <option value="">All Payments</option>
+          <option value="paid">✅ Paid only</option>
+          <option value="credit">🔴 Credit / Unpaid only</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+            <th>Customer</th>
+            <th>Payment</th>
+            <th>Note</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">✅ Sale saved</div>
+
+  <footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // ===== Account / logout (shared on every page) =====
+    const USER_KEY = "pasan_user";
+    const $ = id => document.getElementById(id);
+
+    function currentUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+    }
+    (function initAccount() {
+      const user = currentUser();
+      if (!user) { location.href = "login.html"; return; }
+      const initials = user.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      $("avatar").textContent = initials;
+      $("accName").textContent = user.name;
+      $("accRole").textContent = user.role;
+      $("menuName").textContent = user.name;
+      $("menuRole").textContent = user.role + " · @" + user.username;
+
+      const chip = $("accountChip");
+      const menu = $("userMenu");
+      chip.addEventListener("click", e => {
+        e.stopPropagation();
+        menu.classList.toggle("show");
+        chip.classList.toggle("open", menu.classList.contains("show"));
+      });
+      document.addEventListener("click", () => menu.classList.remove("show"));
+    })();
+
+    function logout() {
+      if (confirm("Log out of Pasan Hardware?")) {
+        let logs = [];
+        try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) { }
+        const u = currentUser();
+        logs.unshift({ time: new Date().toISOString(), icon: "🚪", text: "Logged out", by: u ? u.name : "Unknown" });
+        localStorage.setItem("pasan_log", JSON.stringify(logs.slice(0, 300)));
+        localStorage.removeItem(USER_KEY);
+        location.href = "login.html";
+      }
+    }
+
+    // ===== Sales data =====
+    const SALES_KEY = "pasan_sales";
+    const LOG_KEY = "pasan_log";
+
+    function getSales() {
+      try { return JSON.parse(localStorage.getItem(SALES_KEY)) || []; } catch (e) { return []; }
+    }
+    function saveSales(list) {
+      localStorage.setItem(SALES_KEY, JSON.stringify(list));
+    }
+    function logAction(icon, text) {
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) { }
+      const user = currentUser();
+      logs.unshift({ time: new Date().toISOString(), icon, text, by: user ? user.name : "System" });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 300)));
+    }
+
+    const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const peso = n => "₱ " + Number(n || 0).toFixed(2);
+
+    // ===== Stats =====
+    function renderStats() {
+      const sales = getSales();
+      const revenue = sales.reduce((s, r) => s + r.qty * r.price, 0);
+      $("statRevenue").textContent = peso(revenue);
+      $("statSales").textContent = sales.length;
+      $("statAvg").textContent = peso(sales.length ? revenue / sales.length : 0);
+
+      // Peak time = hour with most revenue
+      const byHour = {};
+      sales.forEach(r => {
+        const h = parseInt((r.time || "00:00").split(":")[0], 10);
+        byHour[h] = (byHour[h] || 0) + r.qty * r.price;
+      });
+      const entries = Object.entries(byHour).sort((a, b) => b[1] - a[1]);
+      $("statPeak").textContent = entries.length ? `${entries[0][0]}:00 – ${entries[0][0]}:59` : "—";
+    }
+
+    // ===== Chart =====
+    let chart = null;
+
+    function bucketize(sales, groupBy) {
+      const map = {};
+      sales.forEach(r => {
+        const d = new Date(r.date + "T" + (r.time || "00:00"));
+        let key;
+        if (groupBy === "weekday") key = DAYS[d.getDay()];
+        else if (groupBy === "month") key = MONTHS[d.getMonth()];
+        else if (groupBy === "hour") key = `${String(d.getHours()).padStart(2, "0")}:00`;
+        else key = r.date;
+        map[key] = map[key] || { revenue: 0, count: 0 };
+        map[key].revenue += r.qty * r.price;
+        map[key].count += 1;
+      });
+      return map;
+    }
+
+    function orderedKeys(groupBy, map) {
+      if (groupBy === "weekday") return DAYS;
+      if (groupBy === "month") return MONTHS;
+      if (groupBy === "hour") {
+        return [...Array(24).keys()].map(h => `${String(h).padStart(2, "0")}:00`);
+      }
+      return Object.keys(map).sort();
+    }
+
+    function renderChart() {
+      const sales = getSales();
+      const from = $("fromDate").value;
+      const to = $("toDate").value;
+      const filtered = sales.filter(r =>
+        (!from || r.date >= from) && (!to || r.date <= to));
+
+      const groupBy = $("groupBy").value;
+      const metric = $("metric").value;
+      const map = bucketize(filtered, groupBy);
+      const keys = orderedKeys(groupBy, map);
+      const data = keys.map(k => (map[k] ? map[k][metric] : 0));
+
+      const labels =
+        groupBy === "weekday" ? keys.map(k => k.slice(0, 3)) :
+          groupBy === "month" ? keys : keys;
+
+      if (chart) chart.destroy();
+      chart = new Chart($("salesChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: metric === "revenue" ? "Revenue (₱)" : "No. of Sales",
+            data,
+            backgroundColor: "rgba(30, 86, 160, .75)",
+            hoverBackgroundColor: "rgba(242, 140, 40, .9)",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => metric === "revenue" ? peso(ctx.parsed.y) : `${ctx.parsed.y} sale(s)`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: v => metric === "revenue" ? "₱" + v.toLocaleString() : v
+              }
+            }
+          }
+        }
+      });
+
+      // Peak note
+      let peakIdx = -1, peakVal = -1;
+      data.forEach((v, i) => { if (v > peakVal) { peakVal = v; peakIdx = i; } });
+      if (peakIdx >= 0 && peakVal > 0) {
+        const unit = metric === "revenue" ? peso(peakVal) : `${peakVal} sale(s)`;
+        $("peakNote").textContent =
+          `🔥 Peak: ${groupBy === "weekday" ? DAYS[peakIdx] : groupBy === "month" ? MONTHS[peakIdx] : labels[peakIdx]} with ${unit}.`;
+      } else {
+        $("peakNote").textContent = "No sales in the selected range.";
+      }
+    }
+
+    function resetFilters() {
+      $("groupBy").value = "weekday";
+      $("metric").value = "revenue";
+      $("fromDate").value = "";
+      $("toDate").value = "";
+      renderChart();
+    }
+
+    // ===== Sales table =====
+    function renderTable() {
+      const payF = $("payFilter").value;
+      const sales = getSales().filter(s => !payF || s.pay === payF);
+      const body = $("salesBody");
+      body.innerHTML = sales.length ? "" :
+        '<tr><td colspan="10" style="color:#6b7280;text-align:center;padding:16px">No sales recorded yet. Add your first sale above.</td></tr>';
+      sales.forEach(r => {
+        const i = getSales().indexOf(r);
+        body.insertAdjacentHTML("beforeend",
+          `<tr>
+            <td>${r.date}</td>
+            <td>${r.time}</td>
+            <td>${r.item}</td>
+            <td>${r.qty}</td>
+            <td>${peso(r.price)}</td>
+            <td><b>${peso(r.qty * r.price)}</b></td>
+            <td>${r.customerName || "Walk-in"}</td>
+            <td class="pay-${r.pay}">${r.pay === "credit" ? "🔴 Credit" : "✅ Paid"}${r.pay === "credit" ? ` <button class="rowbtn" data-i="${i}" title="Mark as Paid" style="border:none;background:none;cursor:pointer">✔️</button>` : ""}</td>
+            <td>${r.note || "—"}</td>
+            <td><button class="del" data-i="${i}" title="Delete">✕</button></td>
+          </tr>`);
+      });
+    }
+
+    // Mark credit sale as paid
+    $("salesBody").addEventListener("click", e => {
+      const btn = e.target.closest("[data-i]");
+      if (!btn || !btn.title) return;
+      if (btn.title !== "Mark as Paid") return;
+      const i = Number(btn.dataset.i);
+      const sales = getSales();
+      const r = sales[i];
+      if (r && confirm(`Mark "${r.qty}× ${r.item}" (${peso(r.qty * r.price)}) as PAID?`)) {
+        r.pay = "paid";
+        r.paidAt = new Date().toISOString();
+        localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+        logAction("✅", `Payment received from ${r.customerName || "customer"}: ${peso(r.qty * r.price)}`);
+        renderTable();
+        const t = $("toast");
+        t.textContent = "✅ Marked as paid";
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2200);
+      }
+    });
+
+    $("salesBody").addEventListener("click", e => {
+      if (!e.target.classList.contains("del")) return;
+      const i = Number(e.target.dataset.i);
+      const r = getSales()[i];
+      if (confirm(`Delete this sale (${r.qty}× ${r.item})?`)) {
+        const list = getSales();
+        list.splice(i, 1);
+        saveSales(list);
+        logAction("🗑️", `Deleted sale record: ${r.qty}× ${r.item}`);
+        renderStats();
+        renderChart();
+        renderTable();
+      }
+    });
+
+    ["groupBy", "metric"].forEach(id =>
+      $(id).addEventListener("change", renderChart));
+
+
+
+    function exportCSV() {
+      const sales = getSales();
+      if (!sales.length) { alert("No sales to export yet."); return; }
+      const rows = [["Date", "Time", "Item", "Qty", "Unit Price", "Total", "Customer", "Payment", "Note"],
+      ...sales.map(r => [r.date, r.time, r.item, r.qty, r.price.toFixed(2), (r.qty * r.price).toFixed(2), r.customerName || "Walk-in", r.pay === "credit" ? "Credit" : "Paid", r.note || ""])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "pasan_sales.csv";
+      a.click();
+    }
+
+    renderStats();
+    renderChart();
+    renderTable();
+  </script>
+
+</body>
+
+</html>

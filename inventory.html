@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory — Pasan Hardware</title>
+  <style>
+    :root {
+      --primary: #1e56a0;
+      --primary-dark: #163f75;
+      --accent: #f28c28;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2b2f36;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .brand span {
+      font-size: 12px;
+      opacity: .8;
+      display: block;
+    }
+
+    nav a {
+      color: #dce6f5;
+      text-decoration: none;
+      margin-left: 22px;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .page-head h2 {
+      font-size: 24px;
+    }
+
+    .page-head p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-ghost {
+      background: #eef1f5;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e6ec;
+    }
+
+    input.search {
+      padding: 10px 14px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 260px;
+    }
+
+    input.search:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--primary);
+    }
+
+    .stat.orange {
+      border-left-color: var(--accent);
+    }
+
+    .stat.red {
+      border-left-color: var(--red);
+    }
+
+    .stat .num {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .stat .label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 2px solid #eee;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    tr.low td {
+      background: #fff7f7;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.low {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    .badge.ok {
+      background: #dcfce7;
+      color: var(--green);
+    }
+
+    .badge.out {
+      background: #f3d1d1;
+      color: #7f1d1d;
+    }
+
+    .rowbtn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      margin-right: 6px;
+    }
+
+    .rowbtn.edit:hover {
+      color: var(--primary);
+    }
+
+    .rowbtn.del:hover {
+      color: var(--red);
+    }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .4);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      padding: 26px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+    }
+
+    .modal h3 {
+      margin-bottom: 18px;
+      font-size: 18px;
+    }
+
+    .modal form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input,
+    select {
+      padding: 10px 12px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .modal .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--green);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px;
+    }
+
+    /* Logged-in account */
+    .user { position: relative; }
+    .user-chip { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 10px; transition: .2s; }
+    .user-chip:hover, .user-chip.open { background: rgba(255,255,255,.15); }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 14px;
+    }
+    .user-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      background: #fff;
+      color: #2b2f36;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      min-width: 190px;
+      overflow: hidden;
+      z-index: 100;
+    }
+    .user-menu.show { display: block; }
+    .user-menu-head { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #eef0f3; }
+    .user-menu-item {
+      display: block; width: 100%; text-align: left;
+      background: none; border: none; cursor: pointer;
+      padding: 11px 16px; font-size: 14px; color: #dc2626; font-weight: 600;
+    }
+    .user-menu-item:hover { background: #fef2f2; }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">PH</div>
+      <div>
+        <h1>Pasan Hardware</h1>
+        <span>Inventory Management System</span>
+      </div>
+    </div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="products.html">Product List</a>
+      <a href="customers.html">Customers</a>
+      <a href="inventory.html" class="active">Inventory</a>
+      <a href="sales.html">Sales</a>
+      <a href="stock_in.html">Purchases</a>
+      <a href="activity.html">Activity Log</a>
+    </nav>
+    <div class="user" id="account">
+      <div class="user-chip" id="accountChip">
+        <div class="avatar" id="avatar">?</div>
+        <div style="font-size:13px">
+          <span id="accName">…</span><br><span style="opacity:.7" id="accRole"></span>
+        </div>
+        <span style="font-size:10px;opacity:.8">▼</span>
+      </div>
+      <div class="user-menu" id="userMenu">
+        <div class="user-menu-head">
+          <b id="menuName"></b><br><span style="opacity:.75;font-size:11px" id="menuRole"></span>
+        </div>
+        <button class="user-menu-item" onclick="logout()">🚪 Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h2>Inventory</h2>
+        <p>All items, current stock levels and values.</p>
+      </div>
+      <div class="toolbar">
+        <input type="text" class="search" id="search" placeholder="🔍 Search item or code...">
+        <button class="btn btn-primary" onclick="openModal()">+ Add Item</button>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="num" id="statItems">0</div>
+        <div class="label">Total Items</div>
+      </div>
+      <div class="stat orange">
+        <div class="num" id="statUnits">0</div>
+        <div class="label">Total Units in Stock</div>
+      </div>
+      <div class="stat red">
+        <div class="num" id="statLow">0</div>
+        <div class="label">Low / Out of Stock</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statValue">₱ 0</div>
+        <div class="label">Total Stock Value</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>📦 Item List</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Qty</th>
+            <th>Unit Cost</th>
+            <th>Price</th>
+            <th>Stock Value</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+
+  <script>
+    // ===== Activity log (shared) =====
+    const LOG_KEY = "pasan_log";
+    function logAction(icon, text) {
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) {}
+      const user = (() => { try { return JSON.parse(localStorage.getItem("pasan_user")); } catch (e) { return null; } })();
+      logs.unshift({ time: new Date().toISOString(), icon, text, by: user ? user.name : "System" });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 300)));
+    }
+
+    // ===== Account / logout (shared on every page) =====
+    const USER_KEY = "pasan_user";
+    function currentUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+    }
+    (function initAccount() {
+      const user = currentUser();
+      if (!user) { location.href = "login.html"; return; }
+      const initials = user.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("avatar").textContent = initials;
+      document.getElementById("accName").textContent = user.name;
+      document.getElementById("accRole").textContent = user.role;
+      document.getElementById("menuName").textContent = user.name;
+      document.getElementById("menuRole").textContent = user.role + " · @" + user.username;
+
+      const chip = document.getElementById("accountChip");
+      const menu = document.getElementById("userMenu");
+      chip.addEventListener("click", e => {
+        e.stopPropagation();
+        menu.classList.toggle("show");
+        chip.classList.toggle("open", menu.classList.contains("show"));
+      });
+      document.addEventListener("click", () => menu.classList.remove("show"));
+    })();
+    function logout() {
+      if (confirm("Log out of Pasan Hardware?")) {
+        let logs = [];
+        try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) {}
+        const u = currentUser();
+        logs.unshift({ time: new Date().toISOString(), icon: "🚪", text: "Logged out", by: u ? u.name : "Unknown" });
+        localStorage.setItem("pasan_log", JSON.stringify(logs.slice(0, 300)));
+        localStorage.removeItem(USER_KEY);
+        location.href = "login.html";
+      }
+    }
+  </script>
+
+  <!-- Add / Edit modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h3 id="modalTitle">Add Item</h3>
+      <form id="itemForm">
+        <div class="field">
+          <label for="fCode">Item Code *</label>
+          <input type="text" id="fCode" placeholder="e.g. CEM-001" required>
+        </div>
+        <div class="field">
+          <label for="fName">Item Name *</label>
+          <input type="text" id="fName" placeholder="e.g. Cement Bag (50kg)" required>
+        </div>
+        <div class="field">
+          <label for="fCat">Category</label>
+          <select id="fCat">
+            <option value="">— Select —</option>
+            <option>Cement & Concrete</option>
+            <option>Pipes & Fittings</option>
+            <option>Tools</option>
+            <option>Paint</option>
+            <option>Hardware</option>
+            <option>Electrical</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fQty">Opening Qty *</label>
+          <input type="number" id="fQty" min="0" value="0" required>
+        </div>
+        <div class="field">
+          <label for="fCost">Unit Cost (₱)</label>
+          <input type="number" id="fCost" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="fPrice">Selling Price (₱)</label>
+          <input type="number" id="fPrice" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="fMin">Min Stock Level</label>
+          <input type="number" id="fMin" min="0" value="10">
+        </div>
+        <div class="field full actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✅ Saved</div>
+
+  <script>
+    const ITEMS_KEY = "pasan_inventory";
+    const STOCKIN_KEY = "pasan_stock_in";
+    const $ = id => document.getElementById(id);
+    let editingCode = null;
+
+    function load(key) { return JSON.parse(localStorage.getItem(key) || "[]"); }
+    function persist(list) { localStorage.setItem(ITEMS_KEY, JSON.stringify(list)); }
+
+    // ===== Activity log (shared) =====
+    const LOG_KEY = "pasan_log";
+    function logAction(icon, text) {
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) {}
+      const user = (() => { try { return JSON.parse(localStorage.getItem("pasan_user")); } catch (e) { return null; } })();
+      logs.unshift({ time: new Date().toISOString(), icon, text, by: user ? user.name : "System" });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 300)));
+    }
+
+    // Seed with a few demo items on first visit
+    function seed() {
+      if (localStorage.getItem(ITEMS_KEY)) return;
+      persist([
+        { code: "CEM-001", name: "Cement Bag (50kg)", cat: "Cement & Concrete", qty: 5, cost: 1150, price: 1280, min: 10 },
+        { code: "PVC-014", name: 'PVC Pipe 2"', cat: "Pipes & Fittings", qty: 8, cost: 340, price: 420, min: 15 },
+        { code: "TL-032", name: "Hammer 500g", cat: "Tools", qty: 3, cost: 690, price: 850, min: 5 },
+        { code: "PNT-009", name: "Paint White 1L", cat: "Paint", qty: 12, cost: 980, price: 1150, min: 10 },
+        { code: "HRD-101", name: "Nails (1kg pack)", cat: "Hardware", qty: 45, cost: 210, price: 260, min: 10 }
+      ]);
+    }
+
+    // Merge quantities received via Stock In into item qty (adds only new arrivals)
+    function applyStockIn() {
+      const items = load(ITEMS_KEY);
+      const consumed = JSON.parse(localStorage.getItem("pasan_stockin_applied") || "[]");
+      const arrivals = load(STOCKIN_KEY);
+      let changed = false;
+      arrivals.forEach((a, idx) => {
+        if (consumed.includes(idx)) return;
+        const it = items.find(i => i.code === a.code);
+        if (it) {
+          it.qty += a.qty;
+          if (a.unitCost > 0) it.cost = a.unitCost; // latest purchase cost
+          consumed.push(idx);
+          changed = true;
+        }
+      });
+      if (changed) {
+        persist(items);
+        localStorage.setItem("pasan_stockin_applied", JSON.stringify(consumed));
+      }
+    }
+
+    function statusOf(it) {
+      if (it.qty <= 0) return "out";
+      if (it.qty <= it.min) return "low";
+      return "ok";
+    }
+
+    function render() {
+      const q = $("search").value.trim().toLowerCase();
+      const items = load(ITEMS_KEY).filter(i =>
+        !q || i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q));
+
+      const body = $("invBody");
+      body.innerHTML = items.length ? "" :
+        '<tr><td colspan="9" style="color:#6b7280;text-align:center">No items found.</td></tr>';
+
+      items.forEach(it => {
+        const st = statusOf(it);
+        const label = { low: "Low", ok: "OK", out: "Out of Stock" }[st];
+        body.insertAdjacentHTML("beforeend",
+          `<tr class="${st === "ok" ? "" : "low"}">
+          <td><b>${it.code}</b></td><td>${it.name}</td><td>${it.cat || "—"}</td>
+          <td><b>${it.qty}</b></td>
+          <td>${it.cost ? "₱ " + Number(it.cost).toFixed(2) : "—"}</td>
+          <td>${it.price ? "₱ " + Number(it.price).toFixed(2) : "—"}</td>
+          <td>₱ ${(it.qty * (it.cost || 0)).toFixed(2)}</td>
+          <td><span class="badge ${st}">${label}</span></td>
+          <td>
+            <button class="rowbtn edit" data-code="${it.code}" title="Edit">✏️</button>
+            <button class="rowbtn del" data-code="${it.code}" title="Delete">🗑️</button>
+          </td>
+        </tr>`);
+      });
+
+      // Stats
+      const all = load(ITEMS_KEY);
+      $("statItems").textContent = all.length;
+      $("statUnits").textContent = all.reduce((s, i) => s + Number(i.qty), 0);
+      $("statLow").textContent = all.filter(i => statusOf(i) !== "ok").length;
+      $("statValue").textContent =
+        "₱ " + all.reduce((s, i) => s + i.qty * (i.cost || 0), 0).toFixed(2)
+          .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    // ---- Modal ----
+    function openModal(item) {
+      editingCode = item ? item.code : null;
+      $("modalTitle").textContent = item ? "Edit Item" : "Add Item";
+      $("fCode").value = item ? item.code : "";
+      $("fCode").readOnly = !!item;
+      $("fName").value = item ? item.name : "";
+      $("fCat").value = item ? (item.cat || "") : "";
+      $("fQty").value = item ? item.qty : 0;
+      $("fCost").value = item ? item.cost : 0;
+      $("fPrice").value = item ? item.price : 0;
+      $("fMin").value = item ? item.min : 10;
+      $("modalBg").classList.add("show");
+      $("fCode").focus();
+    }
+    function closeModal() { $("modalBg").classList.remove("show"); }
+
+    $("itemForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const items = load(ITEMS_KEY);
+      const rec = {
+        code: $("fCode").value.trim().toUpperCase(),
+        name: $("fName").value.trim(),
+        cat: $("fCat").value,
+        qty: parseInt($("fQty").value, 10) || 0,
+        cost: parseFloat($("fCost").value) || 0,
+        price: parseFloat($("fPrice").value) || 0,
+        min: parseInt($("fMin").value, 10) || 0
+      };
+      if (editingCode) {
+        const i = items.findIndex(x => x.code === editingCode);
+        items[i] = rec;
+        logAction("✏️", `Updated item: ${rec.name} (${rec.code})`);
+        toast("✏️ Item updated");
+      } else {
+        if (items.some(x => x.code === rec.code)) {
+          alert("An item with this code already exists!");
+          return;
+        }
+        items.push(rec);
+        logAction("➕", `Added new item: ${rec.name} (${rec.code})`);
+        toast("✅ Item added");
+      }
+      persist(items);
+      closeModal();
+      render();
+    });
+
+    $("invBody").addEventListener("click", e => {
+      const code = e.target.dataset.code;
+      if (!code) return;
+      const items = load(ITEMS_KEY);
+      const it = items.find(x => x.code === code);
+      if (e.target.classList.contains("edit")) {
+        openModal(it);
+      } else if (e.target.classList.contains("del")) {
+        if (confirm(`Delete "${it.name}" from inventory?`)) {
+          persist(items.filter(x => x.code !== code));
+          logAction("🗑️", `Deleted item: ${it.name} (${it.code})`);
+          render();
+          toast("🗑️ Item deleted");
+        }
+      }
+    });
+
+    $("search").addEventListener("input", render);
+    $("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) closeModal(); });
+
+    let toastTimer;
+    function toast(msg) {
+      $("toast").textContent = msg;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+    }
+
+    seed();
+    applyStockIn();
+    render();
+  </script>
+
+</body>
+
+</html>

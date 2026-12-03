@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product List — Pasan Hardware</title>
+  <style>
+    :root {
+      --primary: #1e56a0;
+      --primary-dark: #163f75;
+      --accent: #f28c28;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2b2f36;
+      --muted: #6b7280;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .brand span {
+      font-size: 12px;
+      opacity: .8;
+      display: block;
+    }
+
+    nav a {
+      color: #dce6f5;
+      text-decoration: none;
+      margin-left: 22px;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .page-head h2 {
+      font-size: 24px;
+    }
+
+    .page-head p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input.search {
+      padding: 10px 14px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 280px;
+    }
+
+    input.search:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    select#catFilter {
+      padding: 10px 12px;
+      border: 1px solid #d7dbe0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--accent);
+    }
+
+    .stat .num {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .stat .label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 2px solid #eee;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .price {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.low {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    .badge.ok {
+      background: #dcfce7;
+      color: var(--green);
+    }
+
+    .badge.out {
+      background: #f3d1d1;
+      color: #7f1d1d;
+    }
+
+    /* ===== E-commerce product grid ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .prod-card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .18s, box-shadow .18s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .prod-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .14);
+    }
+
+    .prod-img {
+      position: relative;
+      background: linear-gradient(135deg, #eef2f7, #dbe4ef);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .prod-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .prod-img img.loaded {
+      display: block;
+    }
+
+    .prod-img .placeholder {
+      font-size: 46px;
+      opacity: .75;
+    }
+
+    .prod-card .flag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+    }
+
+    .prod-info {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .prod-code {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .prod-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      min-height: 2.6em;
+    }
+
+    .prod-cat {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .prod-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed #e4e8ee;
+    }
+
+    .prod-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .prod-price small {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .prod-qty {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .prod-qty b {
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px;
+    }
+
+    /* Logged-in account */
+    .user { position: relative; }
+    .user-chip { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 10px; transition: .2s; }
+    .user-chip:hover, .user-chip.open { background: rgba(255,255,255,.15); }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 14px;
+    }
+    .user-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      background: #fff;
+      color: #2b2f36;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      min-width: 190px;
+      overflow: hidden;
+      z-index: 100;
+    }
+    .user-menu.show { display: block; }
+    .user-menu-head { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #eef0f3; }
+    .user-menu-item {
+      display: block; width: 100%; text-align: left;
+      background: none; border: none; cursor: pointer;
+      padding: 11px 16px; font-size: 14px; color: #dc2626; font-weight: 600;
+    }
+    .user-menu-item:hover { background: #fef2f2; }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">PH</div>
+      <div>
+        <h1>Pasan Hardware</h1>
+        <span>Inventory Management System</span>
+      </div>
+    </div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="products.html" class="active">Product List</a>
+      <a href="customers.html">Customers</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="sales.html">Sales</a>
+      <a href="stock_in.html">Purchases</a>
+      <a href="activity.html">Activity Log</a>
+    </nav>
+    <div class="user" id="account">
+      <div class="user-chip" id="accountChip">
+        <div class="avatar" id="avatar">?</div>
+        <div style="font-size:13px">
+          <span id="accName">…</span><br><span style="opacity:.7" id="accRole"></span>
+        </div>
+        <span style="font-size:10px;opacity:.8">▼</span>
+      </div>
+      <div class="user-menu" id="userMenu">
+        <div class="user-menu-head">
+          <b id="menuName"></b><br><span style="opacity:.75;font-size:11px" id="menuRole"></span>
+        </div>
+        <button class="user-menu-item" onclick="logout()">🚪 Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h2>🛍️ Product List</h2>
+        <p>Search a product and check its selling price and availability.</p>
+      </div>
+      <div class="toolbar">
+        <input type="text" class="search" id="search" placeholder="🔍 Search product name or code...">
+        <select id="catFilter">
+          <option value="">All Categories</option>
+        </select>
+        <button class="btn btn-primary" onclick="location.href='inventory.html'">Inventory</button>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="num" id="statProducts">0</div>
+        <div class="label">Products</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statInStock">0</div>
+        <div class="label">In Stock</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statFound">0</div>
+        <div class="label">Matching Results</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>📋 Products</h3>
+      <div class="grid" id="prodGrid"></div>
+      <p class="hint">Type in the search box or pick a category — results update instantly.</p>
+    </section>
+  </main>
+
+  <footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+
+  <script>
+    // ===== Account / logout (shared on every page) =====
+    const USER_KEY = "pasan_user";
+    function currentUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+    }
+    (function initAccount() {
+      const user = currentUser();
+      if (!user) { location.href = "login.html"; return; }
+      const initials = user.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("avatar").textContent = initials;
+      document.getElementById("accName").textContent = user.name;
+      document.getElementById("accRole").textContent = user.role;
+      document.getElementById("menuName").textContent = user.name;
+      document.getElementById("menuRole").textContent = user.role + " · @" + user.username;
+
+      const chip = document.getElementById("accountChip");
+      const menu = document.getElementById("userMenu");
+      chip.addEventListener("click", e => {
+        e.stopPropagation();
+        menu.classList.toggle("show");
+        chip.classList.toggle("open", menu.classList.contains("show"));
+      });
+      document.addEventListener("click", () => menu.classList.remove("show"));
+    })();
+    function logout() {
+      if (confirm("Log out of Pasan Hardware?")) {
+        let logs = [];
+        try { logs = JSON.parse(localStorage.getItem("pasan_log")) || []; } catch (e) {}
+        const u = currentUser();
+        logs.unshift({ time: new Date().toISOString(), icon: "🚪", text: "Logged out", by: u ? u.name : "Unknown" });
+        localStorage.setItem("pasan_log", JSON.stringify(logs.slice(0, 300)));
+        localStorage.removeItem(USER_KEY);
+        location.href = "login.html";
+      }
+    }
+  </script>
+
+  <script>
+    const ITEMS_KEY = "pasan_inventory";
+    const $ = id => document.getElementById(id);
+
+    function load(key) { return JSON.parse(localStorage.getItem(key) || "[]"); }
+
+    function statusOf(it) {
+      if (it.qty <= 0) return "out";
+      if (it.qty <= it.min) return "low";
+      return "ok";
+    }
+
+    function statusLabel(st) {
+      return { low: "Low Stock", ok: "Available", out: "Out of Stock" }[st];
+    }
+
+    // Fill the category dropdown from the data
+    function fillCategories(items) {
+      const cats = [...new Set(items.map(i => i.cat).filter(Boolean))].sort();
+      const sel = $("catFilter");
+      [...sel.options].forEach(o => { if (o.value !== "") sel.remove(o.index); });
+      cats.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function render() {
+      const all = load(ITEMS_KEY);
+      const q = $("search").value.trim().toLowerCase();
+      const cat = $("catFilter").value;
+
+      const items = all.filter(i =>
+        (!q || i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q)) &&
+        (!cat || i.cat === cat));
+
+      fillCategories(all);
+
+      const grid = $("prodGrid");
+      grid.innerHTML = "";
+      if (!all.length) {
+        grid.innerHTML = '<div class="empty">🛒 No products yet. Add items from the Inventory page.</div>';
+      } else if (!items.length) {
+        grid.innerHTML = '<div class="empty">🔍 No products match your search.</div>';
+      }
+
+      items.forEach(it => {
+        const st = statusOf(it);
+        // Add images later: set it.img in the Inventory page, e.g. { img: "images/hammer.jpg" }
+        const imgHTML = it.img
+          ? `<img src="${it.img}" alt="${it.name}" class="prod-photo" loading="lazy">`
+          : `<span class="placeholder">🧰</span>`;
+        grid.insertAdjacentHTML("beforeend",
+          `<div class="prod-card">
+            <div class="prod-img">
+              <span class="flag badge ${st}">${statusLabel(st)}</span>
+              ${imgHTML}
+            </div>
+            <div class="prod-info">
+              <div class="prod-code">${it.code}</div>
+              <div class="prod-name">${it.name}</div>
+              <div class="prod-cat">${it.cat || "General"}</div>
+              <div class="prod-foot">
+                <div class="prod-price"><small>Selling Price</small>₱ ${Number(it.price || 0).toFixed(2)}</div>
+                <div class="prod-qty"><b>${it.qty}</b><br>${it.qty <= 0 ? "none left" : "in stock"}</div>
+              </div>
+            </div>
+          </div>`);
+      });
+
+      // Show real image once loaded, keep placeholder until then
+      grid.querySelectorAll(".prod-photo").forEach(img => {
+        if (img.complete && img.naturalWidth > 0) img.classList.add("loaded");
+        else img.addEventListener("load", () => img.classList.add("loaded"));
+      });
+
+      // Stats
+      $("statProducts").textContent = all.length;
+      $("statInStock").textContent = all.filter(i => i.qty > 0).length;
+      $("statFound").textContent = items.length;
+    }
+
+    $("search").addEventListener("input", render);
+    $("catFilter").addEventListener("change", render);
+    render();
+  </script>
+
+</body>
+
+</html>
