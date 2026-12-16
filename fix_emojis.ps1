@@ -1,4 +1,4 @@
-﻿# Restore double-mojibake emojis: mojibake bytes = UTF8(latin1_decode(emoji_bytes))
+# Restore double-mojibake emojis: mojibake bytes = UTF8(latin1_decode(emoji_bytes))
 $ErrorActionPreference = 'Stop'
 $l1 = [System.Text.Encoding]::GetEncoding('ISO-8859-1')
 $utf8 = [System.Text.Encoding]::UTF8
