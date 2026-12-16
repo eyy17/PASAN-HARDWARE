@@ -409,6 +409,8 @@
       padding: 20px;
     }
   </style>
+<link rel="stylesheet" href="theme.css">
+<script src="fx.js" defer></script>
 </head>
 
 <body>
@@ -425,9 +427,12 @@
       <a href="home.html">Home</a>
       <a href="products.html">Product List</a>
       <a href="customers.html">Customers</a>
+      <a href="credit.html">Credit</a>
       <a href="inventory.html">Inventory</a>
       <a href="sales.html" class="active">Sales</a>
       <a href="stock_in.html">Purchases</a>
+      <a href="attendance.html">Attendance</a>
+      <a href="payroll.html">Payroll</a>
       <a href="activity.html">Activity Log</a>
     </nav>
     <div class="user" id="account">
@@ -451,10 +456,10 @@
     <div class="page-head">
       <div>
         <h2>🛒 Sales</h2>
-        <p>Revenue, peak times and sales records. To sell items, order them from the Product List.</p>
+        <p>Revenue, peak times and sales records. Use “New Sale” to record items sold.</p>
       </div>
       <div>
-        <button class="btn btn-primary" onclick="location.href='products.html'">🛍️ New Order</button>
+        <button class="btn btn-primary" onclick="openSale()">+ New Sale</button>
         <button class="btn btn-ghost" onclick="exportCSV()">⬇️ Export CSV</button>
       </div>
     </div>
@@ -551,6 +556,91 @@
     </section>
   </main>
 
+  
+  <style>
+    .sale-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:200}
+    .sale-bg.show{display:flex}
+    .sale-box{background:#fff;border-radius:16px;width:100%;max-width:760px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    .sale-box h3{font-size:20px;margin-bottom:16px}
+    .sale-row{display:grid;grid-template-columns:2.4fr .8fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+    .sale-row select,.sale-row input,.sale-top select,.sale-top input{padding:9px 10px;border:1px solid #cfd7e2;border-radius:9px;font-size:14px;width:100%}
+    .sale-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    .sale-top label{font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:5px}
+    .sale-head{display:grid;grid-template-columns:2.4fr .8fr 1fr 1fr auto;gap:8px;font-size:12.5px;color:#64748b;font-weight:600;margin-bottom:6px}
+    .sale-total{display:flex;justify-content:space-between;align-items:center;margin:16px 0;padding:14px 16px;background:#f1f5fb;border-radius:12px;font-size:15px}
+    .sale-total b{font-size:24px}
+    .sale-err{color:#dc2626;font-size:13px;margin-bottom:10px;display:none}
+    @media(max-width:640px){.sale-top{grid-template-columns:1fr}.sale-head{display:none}.sale-row{grid-template-columns:1fr 1fr}}
+  </style>
+  <div class="sale-bg" id="saleBg"><div class="sale-box">
+    <h3>🛒 New Sale</h3>
+    <div class="sale-top">
+      <div><label for="sCust">Customer</label><select id="sCust"></select></div>
+      <div><label for="sPay">Payment</label><select id="sPay"><option value="paid">✅ Paid now</option><option value="credit">🔴 Credit (pay later)</option></select></div>
+    </div>
+    <div class="sale-head"><span>Item</span><span>Qty</span><span>Price (₱)</span><span>Subtotal</span><span></span></div>
+    <div id="saleLines"></div>
+    <button class="btn btn-ghost" type="button" onclick="addLine()">+ Add another item</button>
+    <div class="sale-top" style="margin:16px 0 0;grid-template-columns:1fr"><div><label for="sNote">Note (optional)</label><input id="sNote" placeholder="e.g. delivery to site"></div></div>
+    <div class="sale-total"><span>Total</span><b id="saleTotal">₱ 0.00</b></div>
+    <div class="sale-err" id="saleErr"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost" type="button" onclick="closeSale()">Cancel</button><button class="btn btn-primary" type="button" onclick="saveSale()">Save sale</button></div>
+  </div></div>
+  <script>
+    const INV_KEY = "pasan_inventory", CUST_KEY = "pasan_customers";
+    const loadList = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+    const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let inv = [];
+    function openSale() {
+      inv = loadList(INV_KEY).filter(i => i.qty > 0);
+      if (!inv.length) { alert("No items in stock. Add items or record a Stock In first."); return; }
+      $("sCust").innerHTML = '<option value="">Walk-in customer</option>' + loadList(CUST_KEY).map(c => `<option value="${c.id}">${escH(c.name)}</option>`).join("");
+      $("sPay").value = "paid"; $("sNote").value = ""; $("saleLines").innerHTML = ""; $("saleErr").style.display = "none";
+      addLine(); $("saleBg").classList.add("show");
+    }
+    function closeSale() { $("saleBg").classList.remove("show"); }
+    function addLine() {
+      const d = document.createElement("div"); d.className = "sale-row";
+      d.innerHTML = `<select class="l-item">${inv.map(i => `<option value="${escH(i.code)}">${escH(i.name)} (${i.qty} left)</option>`).join("")}</select>
+        <input class="l-qty" type="number" min="1" value="1"><input class="l-price" type="number" min="0" step="0.01">
+        <span class="l-sub">₱ 0.00</span><button class="del" type="button" title="Remove">✕</button>`;
+      $("saleLines").appendChild(d);
+      d.querySelector(".l-item").addEventListener("change", () => { setPrice(d); calc(); });
+      d.querySelector(".l-qty").addEventListener("input", calc); d.querySelector(".l-price").addEventListener("input", calc);
+      d.querySelector(".del").onclick = () => { if ($("saleLines").children.length > 1) { d.remove(); calc(); } };
+      setPrice(d); calc();
+    }
+    function setPrice(d) { const it = inv.find(i => i.code === d.querySelector(".l-item").value); d.querySelector(".l-price").value = Number(it.price || 0).toFixed(2); }
+    function lines() {
+      return [...$("saleLines").children].map(d => ({ it: inv.find(i => i.code === d.querySelector(".l-item").value), qty: parseInt(d.querySelector(".l-qty").value, 10) || 0, price: parseFloat(d.querySelector(".l-price").value) || 0, el: d }));
+    }
+    function calc() { let t = 0; lines().forEach(l => { const s = l.qty * l.price; t += s; l.el.querySelector(".l-sub").textContent = peso(s); }); $("saleTotal").textContent = peso(t); }
+    function saleError(m) { $("saleErr").textContent = "⚠️ " + m; $("saleErr").style.display = "block"; }
+    function saveSale() {
+      const ls = lines(), pay = $("sPay").value, cid = $("sCust").value;
+      const cust = loadList(CUST_KEY).find(c => String(c.id) === cid);
+      if (pay === "credit" && !cust) return saleError("Choose a customer for a credit sale.");
+      const need = {};
+      for (const l of ls) {
+        if (l.qty < 1) return saleError("Quantity must be at least 1.");
+        need[l.it.code] = (need[l.it.code] || 0) + l.qty;
+        if (need[l.it.code] > l.it.qty) return saleError(`Only ${l.it.qty} of ${l.it.name} in stock.`);
+      }
+      const now = new Date(), date = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), time = now.toTimeString().slice(0, 5);
+      const sales = getSales(), items = loadList(INV_KEY);
+      ls.forEach(l => {
+        sales.unshift({ date, time, code: l.it.code, item: l.it.name, qty: l.qty, price: l.price, customerId: cust ? cust.id : null, customerName: cust ? cust.name : "Walk-in", pay, note: $("sNote").value.trim() });
+        items.find(i => i.code === l.it.code).qty -= l.qty;
+      });
+      saveSales(sales); localStorage.setItem(INV_KEY, JSON.stringify(items));
+      const total = ls.reduce((s, l) => s + l.qty * l.price, 0);
+      logAction("🛒", `Sale: ${ls.map(l => l.qty + "× " + l.it.name).join(", ")} — ${peso(total)} (${pay === "credit" ? "credit" : "paid"}) · ${cust ? cust.name : "Walk-in"}`);
+      closeSale(); renderStats(); renderChart(); renderTable();
+      const t = $("toast"); t.textContent = "✅ Sale saved"; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200);
+    }
+    $("saleBg").addEventListener("click", e => { if (e.target === $("saleBg")) closeSale(); });
+    if (location.search.includes("new=1")) openSale();
+  </script>
   <div class="toast" id="toast">✅ Sale saved</div>
 
   <footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
@@ -616,7 +706,7 @@
 
     const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const peso = n => "₱ " + Number(n || 0).toFixed(2);
+    const peso = n => "₱ " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // ===== Stats =====
     function renderStats() {
