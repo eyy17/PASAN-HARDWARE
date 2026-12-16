@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit — Pasan Hardware</title>
+<link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="theme.css">
+</head><body>
+<div id="app-header"></div>
+<main style="max-width:1200px">
+  <div class="page-head"><div><h2>🧾 Credit (Utang)</h2><p>Customers with unpaid balances. Record full or partial payments; the oldest sale is paid first.</p></div></div>
+
+  <section class="stats">
+    <div class="stat red"><div class="icon">💸</div><div><div class="num" id="sOwed">₱ 0.00</div><div class="label">Total owed</div></div></div>
+    <div class="stat orange"><div class="icon">👥</div><div><div class="num" id="sCust">0</div><div class="label">Customers with balance</div></div></div>
+    <div class="stat"><div class="icon">⏳</div><div><div class="num" id="sOldest">—</div><div class="label">Oldest unpaid (days)</div></div></div>
+  </section>
+
+  <section class="card" id="payCard" style="display:none">
+    <h3 id="payTitle"></h3>
+    <form class="grid" id="payForm">
+      <div class="field"><label>Balance</label><input id="payBal" disabled></div>
+      <div class="field"><label for="payAmt">Amount received (₱) *</label><input id="payAmt" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+      <div class="field"><label for="payNote">Note</label><input id="payNote" placeholder="Optional"></div>
+      <div class="field" style="flex-direction:row;gap:8px;align-items:end">
+        <button class="btn btn-primary" type="submit">Record payment</button>
+        <button class="btn btn-ghost" type="button" id="payFull">Pay in full</button>
+        <button class="btn btn-ghost" type="button" id="payCancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="toolbar-row">
+      <h3 style="margin:0">Who owes money</h3><span class="spacer"></span>
+      <input type="text" id="search" placeholder="🔍 Search customer..." style="width:240px">
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Customer</th><th>Phone</th><th>Unpaid sales</th><th class="money">Credit total</th><th class="money">Paid so far</th><th class="money">Balance</th><th>Oldest</th><th></th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="card"><h3>📜 Payment history</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Customer</th><th class="money">Amount</th><th>Note</th><th>Received by</th></tr></thead>
+      <tbody id="hist"></tbody></table></div>
+  </section>
+</main>
+<footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+<script>
+buildHeader("credit");
+const CUST_KEY = "pasan_customers", SALES_KEY = "pasan_sales", PAYLOG_KEY = "pasan_payments";
+const r2 = n => Math.round(n * 100) / 100;
+const totalOf = s => (Number(s.qty) || 0) * (Number(s.price) || 0);
+const balOf = s => s.pay === "credit" ? Math.max(0, r2(totalOf(s) - (Number(s.paidAmt) || 0))) : 0;
+let payingId = null;
+
+function owing() {
+  const sales = load(SALES_KEY, []), custs = load(CUST_KEY, []), map = {};
+  sales.filter(s => s.pay === "credit" && balOf(s) > 0).forEach(s => {
+    const m = map[String(s.customerId)] ??= { id: s.customerId, name: s.customerName || "Unknown", phone: "", count: 0, total: 0, paid: 0, bal: 0, oldest: s.date };
+    m.count++; m.total += totalOf(s); m.paid += Number(s.paidAmt) || 0; m.bal += balOf(s);
+    if (s.date < m.oldest) m.oldest = s.date;
+  });
+  custs.forEach(c => { const m = map[String(c.id)]; if (m) { m.name = c.name; m.phone = c.phone || ""; } });
+  return Object.values(map).map(m => ({ ...m, bal: r2(m.bal), total: r2(m.total), paid: r2(m.paid) })).sort((a, b) => b.bal - a.bal);
+}
+const daysSince = d => Math.max(0, Math.floor((new Date(isoDate(new Date())) - new Date(d)) / 864e5));
+
+function render() {
+  const all = owing(), q = $("search").value.trim().toLowerCase();
+  const list = all.filter(m => !q || m.name.toLowerCase().includes(q) || m.phone.includes(q));
+
+  $("sOwed").textContent = peso(all.reduce((a, m) => a + m.bal, 0));
+  $("sCust").textContent = all.length;
+  $("sOldest").textContent = all.length ? Math.max(...all.map(m => daysSince(m.oldest))) : "—";
+
+  $("rows").innerHTML = list.length ? list.map(m => `<tr>
+    <td><b>${esc(m.name)}</b></td><td>${esc(m.phone || "—")}</td><td>${m.count}</td>
+    <td class="money">${peso(m.total)}</td><td class="money">${peso(m.paid)}</td>
+    <td class="money"><b style="color:var(--red)">${peso(m.bal)}</b></td>
+    <td>${esc(m.oldest)} <small style="color:var(--muted)">(${daysSince(m.oldest)}d)</small></td>
+    <td><button class="btn btn-primary btn-sm" data-pay="${esc(m.id)}">Record payment</button></td></tr>`).join("")
+    : `<tr><td colspan="8" class="empty-state">${all.length ? "No customers match your search." : "🎉 Nobody owes money right now."}</td></tr>`;
+
+  const h = load(PAYLOG_KEY, []).slice(0, 30);
+  $("hist").innerHTML = h.length ? h.map(p => `<tr>
+    <td>${new Date(p.at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+    <td>${esc(p.customerName)}</td><td class="money"><b>${peso(p.amount)}</b></td><td>${esc(p.note || "—")}</td><td>${esc(p.by)}</td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty-state">No payments recorded yet.</td></tr>';
+}
+
+function openPay(id) {
+  const m = owing().find(x => String(x.id) === String(id));
+  if (!m) return;
+  payingId = m.id;
+  $("payTitle").textContent = "💰 Record payment — " + m.name;
+  $("payBal").value = peso(m.bal);
+  $("payAmt").value = ""; $("payAmt").max = m.bal; $("payNote").value = "";
+  $("payCard").style.display = "block";
+  $("payCard").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("payAmt").focus();
+}
+function closePay() { payingId = null; $("payCard").style.display = "none"; }
+
+$("rows").addEventListener("click", e => { const b = e.target.closest("[data-pay]"); if (b) openPay(b.dataset.pay); });
+$("search").addEventListener("input", render);
+$("payCancel").onclick = closePay;
+$("payFull").onclick = () => {
+  const m = owing().find(x => String(x.id) === String(payingId));
+  if (m) $("payAmt").value = m.bal;
+};
+
+$("payForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const m = owing().find(x => String(x.id) === String(payingId));
+  if (!m) return closePay();
+  const amount = r2(parseFloat($("payAmt").value));
+  if (!(amount > 0)) return alert("Enter an amount greater than 0.");
+  if (amount > m.bal + 0.001) return alert("That is more than the balance (" + peso(m.bal) + ").");
+
+  // apply to the oldest credit sales first
+  const sales = load(SALES_KEY, []);
+  let left = amount;
+  sales.filter(s => String(s.customerId) === String(m.id) && s.pay === "credit")
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+    .forEach(s => {
+      if (left <= 0) return;
+      const take = Math.min(balOf(s), left);
+      s.paidAmt = r2((Number(s.paidAmt) || 0) + take);
+      left = r2(left - take);
+      if (balOf(s) <= 0) { s.pay = "paid"; s.paidAt = new Date().toISOString(); }
+    });
+  save(SALES_KEY, sales);
+
+  const u = currentUser(), pl = load(PAYLOG_KEY, []);
+  pl.unshift({ id: Date.now(), customerId: m.id, customerName: m.name, amount, at: new Date().toISOString(), by: u ? u.name : "System", note: $("payNote").value.trim() });
+  save(PAYLOG_KEY, pl.slice(0, 500));
+
+  logAction("✅", `Payment received from ${m.name}: ${peso(amount)} (balance left ${peso(r2(m.bal - amount))})`);
+  toast("Payment recorded");
+  closePay(); render();
+});
+
+render();
+</script></body></html>
