@@ -224,6 +224,50 @@
       filter: brightness(.92);
     }
 
+    /* Search bar inside customer list */
+    .list-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .list-tools input.search {
+      flex: 1;
+      min-width: 200px;
+      max-width: 360px;
+    }
+
+    .list-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Scrollable customer list */
+    .cust-scroll {
+      max-height: 420px;
+      /* change this to make the box taller/shorter */
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid #eef1f5;
+      border-radius: 10px;
+    }
+
+    .cust-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .cust-scroll::-webkit-scrollbar-thumb {
+      background: #c5ccd6;
+      border-radius: 8px;
+    }
+
+    .cust-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9aa4b2;
+    }
+
     /* Customer cards */
     .cust-grid {
       display: grid;
@@ -468,6 +512,8 @@
       padding: 20px;
     }
   </style>
+<link rel="stylesheet" href="theme.css">
+<script src="fx.js" defer></script>
 </head>
 
 <body>
@@ -484,9 +530,12 @@
       <a href="home.html">Home</a>
       <a href="products.html">Product List</a>
       <a href="customers.html" class="active">Customers</a>
+      <a href="credit.html">Credit</a>
       <a href="inventory.html">Inventory</a>
       <a href="sales.html">Sales</a>
       <a href="stock_in.html">Purchases</a>
+      <a href="attendance.html">Attendance</a>
+      <a href="payroll.html">Payroll</a>
       <a href="activity.html">Activity Log</a>
     </nav>
     <div class="user" id="account">
@@ -512,7 +561,6 @@
         <h2>👥 Customers</h2>
         <p>Add customers, click one to view their orders, or start a new sale for them.</p>
       </div>
-      <input type="text" class="search" id="search" placeholder="🔍 Search customer name or phone...">
     </div>
 
     <!-- Add customer -->
@@ -524,8 +572,11 @@
           <input type="text" id="cName" placeholder="e.g. Juan Dela Cruz" required>
         </div>
         <div class="field">
-          <label for="cPhone">Phone</label>
-          <input type="text" id="cPhone" placeholder="e.g. 0917 123 4567">
+          <label for="cPhone">Contact Number *</label>
+          <input type="tel" id="cPhone" inputmode="numeric" maxlength="11" minlength="11" pattern="09[0-9]{9}"
+                 placeholder="09171234567 (11 digits)" required
+                 title="Enter an 11-digit mobile number starting with 09">
+          <small style="color:#6b7280;font-size:12px">Must be exactly 11 digits, starting with 09.</small>
         </div>
         <div class="field full">
           <label for="cAddr">Address</label>
@@ -541,12 +592,21 @@
     <!-- Customer list -->
     <section class="card">
       <h3>📋 Customer List <span style="font-size:12px;color:var(--muted);font-weight:400">— click a customer to see their orders</span></h3>
-      <div class="cust-grid" id="custGrid"></div>
+
+      <div class="list-tools">
+        <input type="text" class="search" id="search" placeholder="🔍 Search customer name or phone...">
+        <span class="list-count" id="custCount"></span>
+      </div>
+
+      <div class="cust-scroll">
+        <div class="cust-grid" id="custGrid"></div>
+      </div>
     </section>
 
     <!-- Selected customer orders -->
     <section class="card detail" id="detailCard">
       <h3 id="detailTitle"></h3>
+      <div id="custProfile"></div>
       <table>
         <thead>
           <tr>
@@ -632,7 +692,7 @@
       localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 300)));
     }
 
-    const peso = n => "₱ " + Number(n || 0).toFixed(2);
+    const peso = n => "₱ " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     let selectedId = null;
 
     function initialsOf(name) {
@@ -642,13 +702,18 @@
     // ===== Customer list =====
     function renderCustomers() {
       const q = $("search").value.trim().toLowerCase();
-      const customers = getCustomers().filter(c =>
+      const all = getCustomers();
+      const customers = all.filter(c =>
         !q || c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q));
       const sales = getSales();
 
+      $("custCount").textContent = q
+        ? `${customers.length} of ${all.length} customer(s)`
+        : `${all.length} customer(s)`;
+
       const grid = $("custGrid");
       grid.innerHTML = customers.length ? "" :
-        '<div class="empty">No customers yet. Add your first customer above.</div>';
+        `<div class="empty">${all.length ? "No customers match your search." : "No customers yet. Add your first customer above."}</div>`;
 
       customers.forEach(c => {
         const mySales = sales.filter(s => s.customerId === c.id);
@@ -682,10 +747,67 @@
       const c = getCustomers().find(x => String(x.id) === String(id));
       if (!c) return;
       $("detailCard").classList.add("show");
-      $("detailTitle").textContent = `🧾 Orders of ${c.name}`;
+      $("detailTitle").textContent = `🧾 Customer Profile — ${c.name}`;
 
       const mySales = getSales().filter(s => s.customerId === c.id)
         .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+      const total = mySales.reduce((s, r) => s + r.qty * r.price, 0);
+      // Outstanding credit = unpaid part only (partial payments are subtracted)
+      const credit = mySales.filter(s => s.pay === "credit")
+        .reduce((s, r) => s + Math.max(0, r.qty * r.price - (r.paidAmt || 0)), 0);
+
+      $("custProfile").innerHTML =
+        `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+          <div class="cust-avatar" style="width:52px;height:52px;font-size:18px">${initialsOf(c.name)}</div>
+          <div style="flex:1;min-width:200px">
+            <div style="font-weight:600">${c.name}</div>
+            <div style="font-size:13px;color:var(--muted)">📞 ${c.phone || "No phone"} &nbsp;·&nbsp; 📍 ${c.addr || "No address"}</div>
+          </div>
+          <div style="font-size:13px;color:var(--muted)">${mySales.length} transaction(s) · <b style="color:var(--primary)">${peso(total)}</b> total · <b style="color:var(--red)">${peso(credit)}</b> credit</div>
+          <button class="btn btn-ghost" id="editCustBtn" style="font-size:13px">✏️ Edit Customer</button>
+        </div>
+        <div id="custEditWrap" style="display:none;margin:10px 0 14px;padding:12px;border:1px solid var(--line,#e5e7eb);border-radius:10px">
+          <form id="custEditForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div style="flex:1;min-width:150px"><label>Name *</label><input id="eName" required style="width:100%"></div>
+            <div style="flex:1;min-width:130px"><label>Phone *</label><input id="ePhone" maxlength="11" required style="width:100%"></div>
+            <div style="flex:1;min-width:150px"><label>Address</label><input id="eAddr" style="width:100%"></div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" id="custEditCancel">Cancel</button>
+          </form>
+        </div>`;
+
+      // Edit customer details
+      $("editCustBtn").onclick = () => {
+        $("eName").value = c.name;
+        $("ePhone").value = c.phone || "";
+        $("eAddr").value = c.addr || "";
+        $("custEditWrap").style.display = "block";
+      };
+      $("custEditCancel").onclick = () => $("custEditWrap").style.display = "none";
+      $("custEditForm").onsubmit = ev => {
+        ev.preventDefault();
+        const name = $("eName").value.trim();
+        const phone = $("ePhone").value.trim();
+        if (!/^09\d{9}$/.test(phone)) { alert("Contact number must be exactly 11 digits and start with 09 (e.g. 09171234567)."); return; }
+        const list = getCustomers();
+        if (list.some(x => String(x.id) !== String(c.id) && x.name.toLowerCase() === name.toLowerCase())) {
+          alert("A customer with this name already exists!"); return;
+        }
+        const me = list.find(x => String(x.id) === String(c.id));
+        if (!me) return;
+        const oldName = me.name;
+        me.name = name; me.phone = phone; me.addr = $("eAddr").value.trim();
+        saveCustomers(list);
+        // keep sales records in sync with the new name
+        const sales = getSales();
+        sales.forEach(s => { if (String(s.customerId) === String(c.id)) s.customerName = name; });
+        localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+        logAction("✏️", `Updated customer profile${oldName !== name ? ` (${oldName} → ${name})` : `: ${name}`}`);
+        $("custEditWrap").style.display = "none";
+        toast("✅ Customer updated");
+        selectCustomer(c.id);
+      };
+
       const body = $("custOrdersBody");
       body.innerHTML = mySales.length ? "" :
         '<tr><td colspan="7" style="color:#6b7280;text-align:center;padding:16px">No orders yet for this customer.</td></tr>';
@@ -698,23 +820,24 @@
            <td>${s.item}</td>
            <td>${s.qty}</td>
            <td><b>${peso(s.qty * s.price)}</b></td>
-           <td class="pay-${s.pay}">${s.pay === "paid" ? "✅ Paid" : "🔴 Credit (Unpaid)"}</td>
-           <td><button class="rowbtn del" data-sid="${s.id}" title="Mark as Paid">✔️ Mark Paid</button></td>`;
+           <td class="pay-${s.pay}">${s.pay === "paid" ? "✅ Paid" : ((s.paidAmt || 0) > 0 ? `🟠 Partial — ${peso(s.qty * s.price - s.paidAmt)} left` : "🔴 Credit (Unpaid)")}</td>
+           <td>${s.pay === "credit"
+             ? `<button class="rowbtn del" data-sid="${s.id}" title="Mark as Paid">✔️ Mark Paid</button>`
+             : `<button class="rowbtn" data-sid="${s.id}" data-pay="credit" title="Edit Payment (revert to Credit)">📝 Edit Payment</button>`}</td>`;
         body.appendChild(tr);
       });
 
-      const total = mySales.reduce((s, r) => s + r.qty * r.price, 0);
-      const credit = mySales.filter(s => s.pay === "credit")
-        .reduce((s, r) => s + r.qty * r.price, 0);
       $("custSummary").innerHTML =
         `<b>Total purchases:</b> ${peso(total)} &nbsp;·&nbsp; <b style="color:var(--red)">Outstanding credit:</b> ${peso(credit)}`;
 
       $("newSaleBtn").onclick = () =>
         location.href = `sales.html?customer=${encodeURIComponent(c.name)}&id=${c.id}`;
 
-      // Mark as paid
+      // Mark as paid / edit payment
       body.querySelectorAll(".del").forEach(btn =>
         btn.addEventListener("click", () => markPaid(btn.dataset.sid)));
+      body.querySelectorAll("[data-pay]").forEach(btn =>
+        btn.addEventListener("click", () => editPayment(btn.dataset.sid)));
 
       renderCustomers();
     }
@@ -722,21 +845,72 @@
     function markPaid(sid) {
       const sales = getSales();
       const s = sales.find(x => String(x.id) === String(sid));
-      if (s && confirm(`Mark "${s.qty}× ${s.item}" (${peso(s.qty * s.price)}) as PAID?`)) {
+      if (!s) return;
+      const left = Math.round((s.qty * s.price - (s.paidAmt || 0)) * 100) / 100;
+      if (confirm(`Mark "${s.qty}× ${s.item}" as PAID? Remaining balance: ${peso(left)}`)) {
+        s.paidAmt = s.qty * s.price;
         s.pay = "paid";
         s.paidAt = new Date().toISOString();
         localStorage.setItem(SALES_KEY, JSON.stringify(sales));
-        logAction("✅", `Payment received from ${s.customerName || "customer"}: ${peso(s.qty * s.price)}`);
+
+        // keep the payment history (used by the Credit page) in sync
+        let pl = [];
+        try { pl = JSON.parse(localStorage.getItem("pasan_payments")) || []; } catch (e) {}
+        const u = currentUser();
+        pl.unshift({
+          id: Date.now(), customerId: s.customerId, customerName: s.customerName || "",
+          amount: left, at: new Date().toISOString(), by: u ? u.name : "System",
+          note: "Marked paid: " + s.item
+        });
+        localStorage.setItem("pasan_payments", JSON.stringify(pl.slice(0, 500)));
+
+        logAction("✅", `Payment received from ${s.customerName || "customer"}: ${peso(left)}`);
         selectCustomer(selectedId);
         toast("✅ Marked as paid");
       }
     }
 
+    function editPayment(sid) {
+      const sales = getSales();
+      const s = sales.find(x => String(x.id) === String(sid));
+      if (s && confirm(`Revert "${s.qty}× ${s.item}" back to CREDIT (unpaid)?`)) {
+        s.pay = "credit";
+        s.paidAmt = 0;
+        delete s.paidAt;
+        localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+        logAction("📝", `Reverted payment to credit for ${s.customerName || "customer"}: ${s.qty}× ${s.item}`);
+        selectCustomer(selectedId);
+        toast("✅ Reverted to credit");
+      }
+    }
+
     // ===== Add customer =====
+    // Contact number: block letters and symbols while typing, digits only
+    const phoneInput = $("cPhone");
+    ["input", "keydown", "paste", "drop"].forEach(evt => {
+      phoneInput.addEventListener(evt, () => {
+        requestAnimationFrame(() => {
+          const cleaned = phoneInput.value.replace(/[^0-9]/g, "").slice(0, 11);
+          if (phoneInput.value !== cleaned) phoneInput.value = cleaned;
+        });
+      });
+    });
+    phoneInput.addEventListener("keydown", e => {
+      const okKey = (e.key >= "0" && e.key <= "9") ||
+        ["Backspace", "Delete", "Tab", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key) ||
+        (e.ctrlKey || e.metaKey); // allow copy/cut/paste/select-all shortcuts
+      if (!okKey) e.preventDefault();
+    });
+
     $("custForm").addEventListener("submit", e => {
       e.preventDefault();
       const name = $("cName").value.trim();
       if (!name) return;
+      const phone = $("cPhone").value.trim();
+      if (!/^09\d{9}$/.test(phone)) {
+        alert("Contact number must be exactly 11 digits and start with 09 (e.g. 09171234567).");
+        return;
+      }
       const customers = getCustomers();
       if (customers.some(c => c.name.toLowerCase() === name.toLowerCase())) {
         alert("A customer with this name already exists!");
@@ -745,7 +919,7 @@
       const rec = {
         id: Date.now(),
         name,
-        phone: $("cPhone").value.trim(),
+        phone,
         addr: $("cAddr").value.trim()
       };
       customers.push(rec);
