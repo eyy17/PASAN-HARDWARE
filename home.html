@@ -145,6 +145,8 @@
   }
   .user-menu-item:hover { background: #fef2f2; }
 </style>
+<link rel="stylesheet" href="theme.css">
+<script src="fx.js" defer></script>
 </head>
 <body>
 
@@ -157,12 +159,15 @@
     </div>
   </div>
   <nav>
-    <a href="#" class="active">Home</a>
+    <a href="home.html" class="active">Home</a>
     <a href="products.html">Product List</a>
     <a href="customers.html">Customers</a>
+    <a href="credit.html">Credit</a>
     <a href="inventory.html">Inventory</a>
     <a href="sales.html">Sales</a>
     <a href="stock_in.html">Purchases</a>
+    <a href="attendance.html">Attendance</a>
+    <a href="payroll.html">Payroll</a>
     <a href="activity.html">Activity Log</a>
   </nav>
   <div class="user" id="account">
@@ -177,7 +182,7 @@
       <div class="user-menu-head">
         <b id="menuName"></b><br><span style="opacity:.75;font-size:11px" id="menuRole"></span>
       </div>
-      <button class="user-menu-item" onclick="logout()">🚪 Log Out</button>
+      <button class="user-menu-item" onclick="logout()">Log Out</button>
     </div>
   </div>
 </header>
@@ -189,38 +194,38 @@
       <p id="today"></p>
     </div>
     <div>
-      <button class="btn btn-accent" onclick="alert('New Sale form coming next')">+ New Sale</button>
-      <button class="btn btn-primary" onclick="alert('Add Item form coming next')">+ Add Item</button>
+      <button class="btn btn-accent" onclick="location.href='sales.html?new=1'">+ New Sale</button>
+      <button class="btn btn-primary" onclick="location.href='inventory.html?add=1'">+ Add Item</button>
     </div>
   </div>
 
   <!-- Summary stats -->
   <section class="stats">
     <div class="stat">
-      <div class="icon">📦</div>
+      <div class="icon"></div>
       <div>
-        <div class="num">1,248</div>
-        <div class="label">Items in Stock</div>
+        <div class="num" id="statStock">0</div>
+        <div class="label">Units in Stock</div>
       </div>
     </div>
     <div class="stat orange">
-      <div class="icon">🧾</div>
+      <div class="icon"></div>
       <div>
-        <div class="num">56</div>
+        <div class="num" id="statSalesToday">0</div>
         <div class="label">Sales Today</div>
       </div>
     </div>
     <div class="stat red">
-      <div class="icon">⚠️</div>
+      <div class="icon"></div>
       <div>
-        <div class="num">14</div>
+        <div class="num" id="statLow">0</div>
         <div class="label">Low Stock Alerts</div>
       </div>
     </div>
     <div class="stat green">
-      <div class="icon">💰</div>
+      <div class="icon"></div>
       <div>
-        <div class="num">₱ 84,500</div>
+        <div class="num" id="statRevenueToday">₱ 0.00</div>
         <div class="label">Revenue Today</div>
       </div>
     </div>
@@ -229,17 +234,13 @@
   <div class="grid">
     <!-- Low stock table -->
     <section class="card">
-      <h3>Low Stock Items <a href="#">View all →</a></h3>
+      <h3>Low Stock Items <a href="inventory.html">View all →</a></h3>
       <table>
         <thead>
           <tr><th>Item</th><th>Code</th><th>Qty</th><th>Status</th></tr>
         </thead>
-        <tbody>
-          <tr><td>Cement Bag (50kg)</td><td>CEM-001</td><td>5</td><td><span class="badge low">Low</span></td></tr>
-          <tr><td>PVC Pipe 2"</td><td>PVC-014</td><td>8</td><td><span class="badge low">Low</span></td></tr>
-          <tr><td>Hammer 500g</td><td>TL-032</td><td>3</td><td><span class="badge low">Low</span></td></tr>
-          <tr><td>Paint White 1L</td><td>PNT-009</td><td>12</td><td><span class="badge low">Low</span></td></tr>
-          <tr><td>Nails (1kg pack)</td><td>HRD-101</td><td>45</td><td><span class="badge ok">OK</span></td></tr>
+        <tbody id="lowStockBody">
+          <tr><td colspan="4" style="color:#6b7280">No low stock items.</td></tr>
         </tbody>
       </table>
     </section>
@@ -249,10 +250,10 @@
       <section class="card" style="margin-bottom:20px">
         <h3>Quick Actions</h3>
         <div class="quick">
-          <button onclick="alert('Add Item form coming next')">➕ Add Item</button>
-          <button onclick="alert('New Sale form coming next')">🛒 New Sale</button>
-          <button onclick="location.href='stock_in.html'">📥 Stock In</button>
-          <button onclick="alert('Report generation coming next')">📊 Reports</button>
+          <button onclick="location.href='inventory.html?add=1'">Add Item</button>
+          <button onclick="location.href='sales.html?new=1'">New Sale</button>
+          <button onclick="location.href='stock_in.html'">Stock In</button>
+          <button onclick="alert('Report generation coming next')">Reports</button>
         </div>
       </section>
 
@@ -266,6 +267,39 @@
     </div>
   </div>
 </main>
+
+<script>
+  // ===== Live dashboard stats =====
+  (function renderDashboard() {
+    const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    const peso = n => "₱ " + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const items = load("pasan_inventory");
+    const sales = load("pasan_sales");
+
+    // Today's date string, same format the Sales page records (YYYY-MM-DD)
+    const now = new Date();
+    const today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+    const todays = sales.filter(s => s.date === today);
+    const revenue = todays.reduce((t, r) => t + (Number(r.qty) || 0) * (Number(r.price) || 0), 0);
+
+    const low = items.filter(i => Number(i.qty) <= Number(i.min || 0));
+
+    document.getElementById("statStock").textContent =
+      items.reduce((t, i) => t + (Number(i.qty) || 0), 0).toLocaleString();
+    document.getElementById("statSalesToday").textContent = todays.length;
+    document.getElementById("statLow").textContent = low.length;
+    document.getElementById("statRevenueToday").textContent = peso(revenue);
+
+    const body = document.getElementById("lowStockBody");
+    body.innerHTML = low.length
+      ? low.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.code)}</td><td>${i.qty}</td><td><span class="badge ${Number(i.qty) <= 0 ? "low" : "ok"}">${Number(i.qty) <= 0 ? "Out" : "Low"}</span></td></tr>`).join("")
+      : '<tr><td colspan="4" style="color:#6b7280">No low stock items.</td></tr>';
+  })();
+</script>
 
 <footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
 
