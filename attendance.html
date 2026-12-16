@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance — Pasan Hardware</title>
+<link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="theme.css">
+<script src="fx.js" defer></script>
+</head><body>
+<div id="app-header"></div>
+<main style="max-width:1200px">
+  <div class="page-head"><div><h2>🕒 Attendance</h2><p>Daily time in / time out. Shift starts 8:00 AM, 8 working hours, 1 hour break.</p></div>
+    <div class="toolbar-row" style="margin:0"><input type="date" id="day"><button class="btn btn-ghost" id="today">Today</button></div></div>
+
+  <section class="stats">
+    <div class="stat green"><div class="icon">✅</div><div><div class="num" id="sPresent">0</div><div class="label">Present</div></div></div>
+    <div class="stat orange"><div class="icon">⏰</div><div><div class="num" id="sLate">0</div><div class="label">Late</div></div></div>
+    <div class="stat red"><div class="icon">🚫</div><div><div class="num" id="sAbsent">0</div><div class="label">Absent</div></div></div>
+    <div class="stat"><div class="icon">🌴</div><div><div class="num" id="sLeave">0</div><div class="label">On leave</div></div></div>
+  </section>
+
+  <section class="card">
+    <h3>Records for <span id="dayLabel"></span></h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Employee</th><th>Status</th><th>Time in</th><th>Time out</th><th>Hours</th><th>Late</th><th>Overtime</th><th></th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="card no-print">
+    <h3>👷 Employees</h3>
+    <form class="grid" id="empForm">
+      <div class="field"><label for="eName">Full name *</label><input id="eName" required placeholder="e.g. Juan Dela Cruz"></div>
+      <div class="field"><label for="ePos">Position</label><input id="ePos" placeholder="e.g. Cashier"></div>
+      <div class="field"><label for="eRate">Daily rate (₱) *</label><input id="eRate" type="number" min="0" step="0.01" required placeholder="610.00"></div>
+      <div class="field"><button class="btn btn-primary" type="submit">Add employee</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Name</th><th>Position</th><th class="money">Daily rate</th><th></th></tr></thead><tbody id="empRows"></tbody></table></div>
+  </section>
+</main>
+<footer>© 2026 Pasan Hardware — Inventory System. All rights reserved.</footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+<script>
+buildHeader("attendance");
+const STATUS={present:"Present",late:"Late",half:"Half-day",absent:"Absent",leave:"On leave"};
+let emps=load(EMP_KEY,[]),att=load(ATT_KEY,{});
+$("day").value=isoDate(new Date());
+const dayRec=()=>att[$("day").value]??={};
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function autoStatus(r){if(r.in&&(!r.status||r.status==="present"||r.status==="late"))r.status=calc(r).late>0?"late":"present"}
+function persist(){save(ATT_KEY,att)}
+function render(){
+  const d=$("day").value,recs=att[d]||{};
+  $("dayLabel").textContent=new Date(d+"T00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("rows").innerHTML=emps.length?emps.map(e=>{const r=recs[e.id]||{},c=calc(r);
+    return `<tr><td><b>${esc(e.name)}</b><br><small style="color:var(--muted)">${esc(e.position||"")}</small></td>
+    <td><select data-id="${e.id}" data-f="status"><option value="">Not marked</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${r.status===k?" selected":""}>${v}</option>`).join("")}</select></td>
+    <td><input type="time" class="mini" data-id="${e.id}" data-f="in" value="${r.in||""}"> <button class="btn btn-ghost btn-sm" data-now="in" data-id="${e.id}">Now</button></td>
+    <td><input type="time" class="mini" data-id="${e.id}" data-f="out" value="${r.out||""}"> <button class="btn btn-ghost btn-sm" data-now="out" data-id="${e.id}">Now</button></td>
+    <td>${c.hours?c.hours.toFixed(2)+" h":"—"}</td><td>${c.late?c.late+" min":"—"}</td><td>${c.ot?c.ot.toFixed(2)+" h":"—"}</td>
+    <td><span class="badge ${r.status||"none"}">${STATUS[r.status]||"—"}</span></td></tr>`}).join("")
+    :'<tr><td colspan="8" class="empty-state">No employees yet. Add your first employee below to start tracking attendance.</td></tr>';
+  const vals=emps.map(e=>(recs[e.id]||{}).status);
+  $("sPresent").textContent=vals.filter(s=>s==="present"||s==="half").length;
+  $("sLate").textContent=vals.filter(s=>s==="late").length;
+  $("sAbsent").textContent=emps.length?vals.filter(s=>s==="absent"||!s).length:0;
+  $("sLeave").textContent=vals.filter(s=>s==="leave").length;
+  $("empRows").innerHTML=emps.length?emps.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.position||"—")}</td><td class="money">${peso(e.rate)}</td><td><button class="btn btn-danger btn-sm" data-del="${e.id}">Remove</button></td></tr>`).join(""):'<tr><td colspan="4" class="empty-state">No employees added.</td></tr>';
+}
+function setField(id,f,v){const r=dayRec()[id]??={};r[f]=v;
+  if(f==="status"&&(v==="absent"||v==="leave")){r.in="";r.out=""}else autoStatus(r);
+  persist();render();
+  const e=emps.find(x=>x.id==id);logAction("🕒",`Attendance ${$("day").value}: ${e.name} — ${f==="status"?STATUS[v]||"cleared":f==="in"?"time in "+v:"time out "+v}`)}
+$("rows").addEventListener("change",e=>{const t=e.target;if(t.dataset.f)setField(t.dataset.id,t.dataset.f,t.value)});
+$("rows").addEventListener("click",e=>{const b=e.target.closest("[data-now]");if(b)setField(b.dataset.id,b.dataset.now,now())});
+$("day").addEventListener("change",render);
+$("today").onclick=()=>{$("day").value=isoDate(new Date());render()};
+$("empForm").addEventListener("submit",e=>{e.preventDefault();
+  const emp={id:Date.now(),name:$("eName").value.trim(),position:$("ePos").value.trim(),rate:parseFloat($("eRate").value)||0};
+  emps.push(emp);save(EMP_KEY,emps);logAction("➕",`Added employee: ${emp.name}`);e.target.reset();toast("Employee added");render()});
+$("empRows").addEventListener("click",e=>{const id=e.target.dataset.del;if(!id)return;const emp=emps.find(x=>x.id==id);
+  if(confirm(`Remove ${emp.name}? Past attendance is kept.`)){emps=emps.filter(x=>x.id!=id);save(EMP_KEY,emps);logAction("🗑️",`Removed employee: ${emp.name}`);render()}});
+render();
+</script></body></html>
